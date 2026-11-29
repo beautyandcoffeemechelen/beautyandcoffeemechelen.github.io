@@ -1,6 +1,6 @@
 {
  "v": 1,
- "u": "2026-11-25T12:18:56.432Z",
+ "u": "2026-11-29T13:42:22.249Z",
  "cats": [
   "verzorging",
   "zepen",
@@ -20,6 +20,20 @@
   "skins": []
  },
  "items": [
+  {
+   "id": "nieuw-mx1vw7lx",
+   "name": "Winter Whisper - Glazen kerstbol met droogbloemen",
+   "desc": "Breng een vleugje serene winterrust in huis met deze handgemaakte glazen kerstbol. De open bol is met zorg gevuld met een luchtig mini-boeketje van fijn gipskruid, zacht naturel fluweelgras (lagurus) en een witte strobloem (helichrysum). Dankzij het natuurlijke jutetouw hang je hem moeiteloos in de kerstboom, voor het raam of aan een mooie tak. Een uniek, duurzaam kerstcadeautje waar je jarenlang plezier van hebt.",
+   "ingr": "Helder glas, jutetouw en 100% natuurlijke droogbloemen (gipskruid, lagurus, helichrysum)",
+   "cat": "boeketten",
+   "skin": "",
+   "tags": [],
+   "photos": [],
+   "status": "beschikbaar",
+   "price": 6,
+   "qty": 2,
+   "photo": "assets/verkoop/nieuw-mx1vw7lx-mx1w242i.jpg"
+  },
   {
    "id": "nieuw-mwg1f3lw",
    "name": "Amber Glow Jar",
