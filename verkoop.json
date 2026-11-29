@@ -1,6 +1,6 @@
 {
  "v": 1,
- "u": "2026-11-29T13:42:22.249Z",
+ "u": "2026-11-29T14:17:40.253Z",
  "cats": [
   "verzorging",
   "zepen",
@@ -28,11 +28,13 @@
    "cat": "boeketten",
    "skin": "",
    "tags": [],
-   "photos": [],
+   "photos": [
+    "assets/verkoop/nieuw-mx1vw7lx-x0-mx1xbijw.jpg"
+   ],
    "status": "beschikbaar",
    "price": 6,
    "qty": 2,
-   "photo": "assets/verkoop/nieuw-mx1vw7lx-mx1w242i.jpg"
+   "photo": "assets/verkoop/nieuw-mx1vw7lx-mx1xbghg.jpg"
   },
   {
    "id": "nieuw-mwg1f3lw",
