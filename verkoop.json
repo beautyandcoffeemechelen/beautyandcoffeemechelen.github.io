@@ -1,6 +1,6 @@
 {
  "v": 1,
- "u": "2026-11-30T11:46:29.491Z",
+ "u": "2026-12-01T13:46:40.556Z",
  "cats": [
   "verzorging",
   "zepen",
@@ -48,7 +48,10 @@
    "skin": "",
    "tags": [],
    "photos": [
-    "assets/verkoop/nieuw-mx1vw7lx-x0-mx1xbijw.jpg"
+    "assets/verkoop/nieuw-mx1vw7lx-x0-mx1xbijw.jpg",
+    "assets/verkoop/nieuw-mx1vw7lx-x1-mx4r37gq.jpg",
+    "assets/verkoop/nieuw-mx1vw7lx-x2-mx4r3a1v.jpg",
+    "assets/verkoop/nieuw-mx1vw7lx-x3-mx4r3bvw.jpg"
    ],
    "status": "beschikbaar",
    "price": 6,
@@ -87,24 +90,6 @@
    "price": 12,
    "qty": 1,
    "photo": "assets/verkoop/nieuw-mwg1bq89-mwg2zbj7.jpg"
-  },
-  {
-   "id": "nieuw-mwg0yb3c",
-   "name": "Winter Whispers",
-   "desc": "Dromerig en winters door het lichte rendiermos, verfijnde droogbloemetjes en een natuurlijk zaadje. Dit unieke flesje brengt een serene, natuurlijke sfeer in elk interieur tijdens de donkere dagen.",
-   "ingr": "",
-   "cat": "boeketten",
-   "skin": "",
-   "tags": [],
-   "photos": [
-    "assets/verkoop/nieuw-mwg0yb3c-x0-mwg2zfe8.jpg",
-    "assets/verkoop/nieuw-mwg0yb3c-x1-mwg2zhga.jpg",
-    "assets/verkoop/nieuw-mwg0yb3c-x2-mwg2zji4.jpg"
-   ],
-   "status": "beschikbaar",
-   "price": 9.5,
-   "qty": 1,
-   "photo": "assets/verkoop/nieuw-mwg0yb3c-mwg2zdhx.jpg"
   },
   {
    "id": "nieuw-mwch3mx2",
