@@ -1607,3 +1607,12 @@ button.gauge--btn.is-open{border-color:var(--gold,#b8975a)}
 .topbar-search:active{transform:scale(.95)}
 .shop-order{margin:.6rem 0}
 .shop-order summary{cursor:pointer;font-weight:600}
+
+/* ---- v222: klantcodes en stempelcode per mail ---- */
+.salon-remote{display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.55);overflow:auto;padding:1rem}
+.salon-remote.is-open{display:block}
+.salon-remote__panel{background:#fff;color:#222;border-radius:14px;padding:1rem;max-width:520px;margin:2rem auto;position:relative}
+.reward-code{margin-top:.6rem}
+.reward-code__c{font-size:1.15rem;letter-spacing:.06em;word-break:break-all}
+.loyalty-mail summary{cursor:pointer;margin-top:.6rem;font-weight:600}
+.reward-restart{margin:.8rem 0 0}

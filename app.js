@@ -2389,7 +2389,7 @@
     const x = accLoad(), t = accToday(); return accAllDates().filter(e => !e.skipped && !x.done[e.key] && accDays(t, e.d) <= x.lead && accDays(t, e.d) >= -7);
   }
   function accBanner(){
-    const wa = $("#welcomeAcc"); if (wa){ let on = false; try { on = actSalon(); } catch(e){ on = false; } wa.innerHTML = on ? `<button type="button" class="btn btn--outline btn--wide welcome-shopbtn" data-action="open-acc">Boekhouding</button><button type="button" class="btn btn--outline btn--wide welcome-shopbtn" data-action="open-salon">📲 Salon-QR (stempel, cadeaubon, advent)</button>` : ""; }
+    const wa = $("#welcomeAcc"); if (wa){ let on = false; try { on = actSalon(); } catch(e){ on = false; } wa.innerHTML = on ? `<button type="button" class="btn btn--outline btn--wide welcome-shopbtn" data-action="open-acc">Boekhouding</button><button type="button" class="btn btn--outline btn--wide welcome-shopbtn" data-action="open-salon">📲 Salon-QR (stempel, cadeaubon, advent)</button><button type="button" class="btn btn--outline btn--wide welcome-shopbtn" data-action="open-salon-remote">🔑 Klantcodes en stempelcode per mail</button>` : ""; }
     const el = $("#accBanner"); if (!el) return;
     let due = []; try { due = actSalon() ? accDue() : []; } catch(e){ due = []; }
     let drs = []; try { drs = actSalon() ? accDrafts() : []; } catch(e){ drs = []; }
@@ -2805,26 +2805,33 @@
         <label>Soort<select id="accL_cat">${Object.keys(ACC_CATS).map(k => `<option value="${k}">${esc(ACC_CATS[k])}</option>`).join("")}</select></label>
         <div class="shop-actions"><button type="button" class="chip chip--sm" data-acc="dladd">+ Regel toevoegen</button><label class="chip chip--sm">📄 E-factuur importeren (UBL/XML)<input type="file" id="accUbl" accept=".xml,application/xml,text/xml" hidden></label></div></div></div>`;
   }
-  function accParseUbl(txt){
+  function accParseUbl(txt){   // v225: tolerate a BOM/blank before <?xml, credit notes, BaseQuantity, line discounts, missing VAT %, mixed VAT rates
+    txt = String(txt || "").replace(/^[\s\uFEFF]+/, "");
     const doc = new DOMParser().parseFromString(txt, "application/xml"); if (doc.getElementsByTagName("parsererror").length) return null;
     const root = doc.documentElement, ln = (el, n) => Array.from(el.getElementsByTagNameNS("*", n)), first = (el, n) => { const r = ln(el, n)[0]; return r ? (r.textContent || "").trim() : ""; };
+    if (/^creditnote$/i.test(root.localName)) return { credit:true, lines:[] };
+    const nn = s2 => s2 === "" ? NaN : accNum(s2);   // an empty element is "unknown", not 0
     const direct = n => { const c = Array.from(root.children).find(e => e.localName === n); return c ? (c.textContent || "").trim() : ""; };
     const sup = ln(root, "AccountingSupplierParty")[0], party = sup ? (first(sup, "RegistrationName") || first(sup, "Name")) : "";
-    const lines = ln(root, "InvoiceLine").map(l => { const nm = first(l, "Name") || first(l, "Description"), qty = accNum(first(l, "InvoicedQuantity")), ext = accNum(first(l, "LineExtensionAmount")), pr = accNum(first(l, "PriceAmount")), vt = accNum(first(l, "Percent"));
-      const price = Number.isFinite(pr) && pr >= 0 ? pr : (qty > 0 && Number.isFinite(ext) ? ext / qty : 0); return { name:nm.slice(0, 140), qty:qty > 0 ? qty : 1, price:Math.round(price * 100) / 100, vat:Number.isFinite(vt) ? vt : null }; }).filter(l => l.name);
-    const vats = lines.map(l => l.vat).filter(v => v !== null), vat = vats.length ? vats.sort((p, q) => vats.filter(z => z === q).length - vats.filter(z => z === p).length)[0] : 21;
-    const tot = accNum(first(ln(root, "LegalMonetaryTotal")[0] || root, "TaxExclusiveAmount"));
-    return { nr:direct("ID").slice(0, 40), date:direct("IssueDate"), party:party.slice(0, 100), vat, excl:Number.isFinite(tot) ? tot : lines.reduce((s, l) => s + l.qty * l.price, 0), lines };
+    const lines = ln(root, "InvoiceLine").map(l => { const nm = first(l, "Name") || first(l, "Description"), qty = nn(first(l, "InvoicedQuantity")), ext = nn(first(l, "LineExtensionAmount")), pr = nn(first(l, "PriceAmount")), bq = nn(first(l, "BaseQuantity")), ctc = ln(l, "ClassifiedTaxCategory")[0], vt = nn(ctc ? first(ctc, "Percent") : first(l, "Percent"));
+      // unit price = what was really paid per piece (after line discounts); else the list price per BaseQuantity
+      const price = (qty > 0 && Number.isFinite(ext) && ext >= 0) ? ext / qty : (Number.isFinite(pr) && pr >= 0 ? pr / (bq > 0 ? bq : 1) : 0);
+      return { name:nm.slice(0, 140), qty:qty > 0 ? qty : 1, price:Math.round(price * 100) / 100, vat:Number.isFinite(vt) ? vt : null }; }).filter(l => l.name);
+    const base = {}; lines.forEach(l => { if (l.vat !== null) base[l.vat] = (base[l.vat] || 0) + l.qty * l.price; });
+    const rates = Object.keys(base).map(Number).sort((p, q) => base[q] - base[p]), vat = rates.length ? rates[0] : 21;
+    const tot = nn(first(ln(root, "LegalMonetaryTotal")[0] || root, "TaxExclusiveAmount"));
+    return { nr:direct("ID").slice(0, 40), date:direct("IssueDate"), party:party.slice(0, 100), vat, mixedVat: rates.length > 1 ? rates : null, excl:Number.isFinite(tot) ? tot : lines.reduce((s, l) => s + l.qty * l.price, 0), lines };
   }
   document.addEventListener("change", ev => {
     const el = ev.target; if (!el || (el.id !== "accUbl" && el.id !== "accUblTop") || !el.files || !el.files[0]) return; const f = el.files[0];
     f.text().then(txt => {
-      const u = accParseUbl(txt); if (!u || !u.lines.length){ showToast("Dit bestand is geen e-factuur (UBL) met productregels."); return; }
+      const u = accParseUbl(txt); if (u && u.credit){ showToast("Dit is een creditnota, geen factuur. Die lees ik niet automatisch in: boek ze zelf."); return; }
+      if (!u || !u.lines.length){ showToast("Dit bestand is geen e-factuur (UBL) met productregels."); return; }
       accSyncDocForm(); const P0 = ACC.docForm;
       const lines = u.lines.map(l => { const pid = accFindPid(l.name), iv = pid ? invData().p[pid] : null; return { pid, name:l.name, qty:l.qty, price:l.price, cat:(iv && iv.sell) ? "verkoop" : "cabine" }; });
       ACC.docForm = Object.assign({ id:"new", file:f, fileName:f.name, dir:"in", date:accToday(), party:"", nr:"", excl:"", vat:21, cat:"", note:"" }, P0 || {}, { id:(P0 && P0.id) || "new", dir:"in", date:accIsDate(u.date) ? u.date : (P0 && P0.date) || accToday(), party:u.party || (P0 && P0.party) || "", nr:u.nr || (P0 && P0.nr) || "", excl:Math.round(u.excl * 100) / 100, vat:u.vat, lines });
       if (!P0 || P0.id === "new") ACC.docForm.file = (P0 && P0.file) || f;
-      showToast(lines.length + " regels ingelezen. Controleer de soort per regel en bewaar."); accDocsRender();
+      showToast(lines.length + " regels ingelezen." + (u.mixedVat ? " Let op: meerdere btw-tarieven (" + u.mixedVat.join("%, ") + "%); controleer het btw-bedrag." : "") + " Controleer de soort per regel en bewaar."); accDocsRender();
     }).catch(() => showToast("Bestand kon niet gelezen worden."));
   });
   function accGauge(level, title, sub, idx){
@@ -3535,7 +3542,7 @@
     gsOpen(b.dataset.gs, b.dataset.v);
   });
   function gsStart(){ goTo("search"); Promise.resolve(shopLoad()).catch(() => {}).then(gsRender); gsRender(); setTimeout(() => { const i = $("#gsInput"); if (i) i.focus(); }, 150); }
-  setTimeout(() => { shopLoad(); }, 0);
+  setTimeout(() => { shopLoad(); handleStampHash(); }, 0);
 
   document.addEventListener("click", popClick);
   document.addEventListener("change", ev => {   // v199: restore from a .txt/.json file (long backups are awkward to paste on a phone)
@@ -4862,7 +4869,9 @@
         <p class="reward-voucher__text">${text}</p>
         <p class="reward-voucher__date">${t(expired ? "reward_expired" : "reward_valid_until", lang).replace("{date}", dateStr)}</p>
         <p class="reward-voucher__how">${t("reward_how", lang)}</p>
-      </div>`;
+        ${expired ? "" : `<div class="reward-code"><p class="reward-voucher__how">${t("reward_code_intro", lang)}</p><p class="reward-code__c"><b data-reward-code>…</b></p><p><button type="button" class="chip chip--sm" data-action="reward-copy">${t("reward_code_copy", lang)}</button> <a class="chip chip--sm" id="rewardWa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a></p></div>`}
+        <p class="reward-restart"><button type="button" class="btn btn--outline btn--sm" data-action="reward-restart">${t("reward_restart_btn", lang)}</button></p>
+      </div>${(setTimeout(fillRewardCodes, 40), "")}`;
   }
 
   /* "Mijn ontdekkingen": which treatments and drinks were matched before
@@ -5293,6 +5302,7 @@
         ${rewardHtml()}
         <p class="loyalty-card__hint">${t("stamp_card_hint", state.lang)}</p>
         <button type="button" class="btn btn--outline" data-action="add-stamp">${t("stamp_card_button", state.lang)}</button>
+        <details class="loyalty-mail"><summary>📧 ${t("stamp_mail_title", state.lang)}</summary><p class="loyalty-card__small">${t("stamp_mail_hint", state.lang)}</p><input class="pm-input" data-mail-input autocomplete="off" placeholder="${esc(t("stamp_mail_ph", state.lang))}"> <button type="button" class="btn btn--outline btn--sm" data-action="stamp-mail-submit">${t("stamp_mail_btn", state.lang)}</button></details>
         <p class="loyalty-card__small">${t("stamp_correct_hint", state.lang)}</p>
       </div>
       <div class="collection-card">
@@ -5382,11 +5392,12 @@
   // Accepts the current code and the previous ~90 s (clock differences,
   // slow scanning) plus one step ahead (a phone clock running slow).
   async function resolveSalonCode(raw){
-    const m = String(raw || "").trim().match(/^BCS1:([SXRU])([0-9a-z]{1,10})\.([A-Za-z0-9_-]{80,90})$/);
+    const m = String(raw || "").trim().match(/^BCS1:([SXRUM])([0-9a-z]{1,10})\.([A-Za-z0-9_-]{80,90})$/);
     if (!m) return null;
-    const kind = SALON_CODE_KINDS.find(k => SALON_KIND_LETTER[k] === m[1]);
+    const mail = m[1] === "M", kind = mail ? "MAIL" : SALON_CODE_KINDS.find(k => SALON_KIND_LETTER[k] === m[1]);
     const counter = parseInt(m[2], 36), now = stampCounterNow();
-    if (!(counter >= now - 3 && counter <= now + 1)) return null;
+    if (mail){ const ns = Math.floor(Date.now() / 1000); if (!(counter >= ns - 45 * 86400 && counter <= ns + 300)) return null; }   // v222: code by e-mail, valid 45 days, works once
+    else if (!(counter >= now - 3 && counter <= now + 1)) return null;
     try {
       const ok = await crypto.subtle.verify(ECDSA_SIGN, await getSalonPubKey(), unb64u(m[3]), new TextEncoder().encode("BC-" + kind + "|" + counter));
       if (ok) lastSalonCounter = counter;
@@ -5403,6 +5414,110 @@
     return advKeyPromise;
   }
 
+  // ===== v222: stamp code by e-mail (one-time, 45 days) + discount code for a full card =====
+  async function mailStampCode(){
+    const c = Math.floor(Date.now() / 1000), sig = await crypto.subtle.sign(ECDSA_SIGN, await getSalonPrivKey(), new TextEncoder().encode("BC-MAIL|" + c));
+    return "BCS1:M" + c.toString(36) + "." + b64u(sig);
+  }
+  async function submitMailCode(raw){
+    raw = String(raw || "").trim(); const l = raw.match(/stempelcode=([^&\s]+)/i); if (l){ try { raw = decodeURIComponent(l[1]); } catch(e){ raw = l[1]; } }
+    if (!/^BCS1:M/.test(raw) || (await resolveSalonCode(raw)) !== "MAIL"){ showToast(t("stamp_mail_invalid", state.lang)); return false; }
+    await submitStampCode(raw, "manual"); return true;
+  }
+  const REWARD_ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const rewardDay = iso => Math.max(0, Math.min(1023, Math.floor((new Date(iso).getTime() - new Date("2026-01-01T00:00:00Z").getTime()) / 864e5)));
+  async function rewardChk(id, nonce, dd){
+    const mac = new Uint8Array(await crypto.subtle.sign("HMAC", await getAdvKey(), new TextEncoder().encode("BC-REWARD|" + id + "|" + nonce + "|" + dd)));
+    return Array.from(mac.slice(0, 5)).map(b => REWARD_ALPHA[b % 32]).join("");
+  }
+  async function rewardCodeText(){
+    if (!(localData.stamps >= 10)) return "";
+    if (!localData.rewardNonce){ localData.rewardNonce = Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b => REWARD_ALPHA[b % 32]).join(""); saveLocalData(); }
+    const id = advDeviceId(), d = rewardDay(localData.cardFullAt || new Date().toISOString()), dd = REWARD_ALPHA[(d >> 5) & 31] + REWARD_ALPHA[d & 31];
+    return "KS-" + id + "-" + localData.rewardNonce + "-" + dd + "-" + await rewardChk(id, localData.rewardNonce, dd);
+  }
+  async function rewardParse(raw){
+    const m = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").match(/^KS([A-Z2-9]{5})([A-Z2-9]{4})([A-Z2-9]{2})([A-Z2-9]{5})$/);
+    if (!m || !m.slice(1).join("").split("").every(ch => REWARD_ALPHA.includes(ch))) return null;
+    if (m[4] !== await rewardChk(m[1], m[2], m[3])) return null;
+    const d = (REWARD_ALPHA.indexOf(m[3][0]) << 5) + REWARD_ALPHA.indexOf(m[3][1]);
+    return { id:m[1], nonce:m[2], key:m[1] + m[2] + m[3], full:new Date(new Date("2026-01-01T00:00:00Z").getTime() + d * 864e5) };
+  }
+  async function fillRewardCodes(){
+    const els = Array.from(document.querySelectorAll("[data-reward-code]")); if (!els.length) return;
+    const c = await rewardCodeText(); els.forEach(el => { el.textContent = c; el.dataset.code = c; }); const wa = document.getElementById("rewardWa"); if (wa && c) wa.href = shopWa("Mijn stempelkaart is vol. Mijn kortingscode: " + c);
+  }
+  // v223: the customer starts a new card after Sandra applied the discount (nonce cleared = new code for the next card)
+  function rewardRestart(){
+    if (!(localData.stamps >= 10)) return;
+    const exp = rewardExpiry(), expired = !!(exp && exp < new Date());
+    if (!confirm(t(expired ? "reward_restart_confirm_expired" : "reward_restart_confirm", state.lang))) return;
+    const now = new Date().toISOString();
+    localData.stamps -= 10;                                   // extra stamps beyond 10 stay on the new card
+    localData.rewardNonce = null;
+    localData.cardFullAt = localData.stamps >= 10 ? now : null;
+    localData.rewardsRedeemed = (localData.rewardsRedeemed || []).concat([now]);
+    saveLocalData(); renderLoyaltyBlock(); renderReturningUserBlock();
+    showToast(t("reward_restart_toast", state.lang)); trackEvent("reward-restart");
+  }
+  function handleStampHash(){
+    const m = String(location.hash || "").match(/^#stempelcode=(.+)$/i); if (!m) return;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch(e){ /* ignore */ }
+    try { goTo("stampcard"); } catch(e){ /* ignore */ }
+    submitMailCode(decodeURIComponent(m[1]));
+  }
+  // Sandra: check a customer code (advent voucher or discount code of a full stamp card) and send one-time stamp codes
+  const SALON_REWARDS_KEY = "bc_salon_rewards_v1";
+  const salonRewardsLoad = () => { try { return JSON.parse(localStorage.getItem(SALON_REWARDS_KEY) || "{}") || {}; } catch(e){ return {}; } };
+  function openSalonRemote(){
+    let box = document.getElementById("salonRemote"); if (!box){ box = document.createElement("div"); box.id = "salonRemote"; box.className = "salon-remote"; document.body.appendChild(box); }
+    box.innerHTML = `<div class="salon-remote__panel"><button type="button" class="shop-lb__x" data-srm="close" aria-label="Sluiten">✕</button>
+      <h3>🔑 Klantcodes</h3>
+      <p><b>Code van een klant controleren</b></p><p class="ingr-muted">De klant geeft je een code door: een code van de adventskalender of de kortingscode van een volle stempelkaart. Je ziet meteen waarover het gaat.</p>
+      <input id="srmCode" class="pm-input" placeholder="bv. T08-… of KS-…" autocomplete="off" autocapitalize="characters"><div class="shop-actions"><button type="button" class="btn btn--primary btn--sm" data-srm="check">Controleren</button></div><div id="srmResult"></div>
+      <hr><p><b>📧 Stempelcode voor een klant op afstand</b></p><p class="ingr-muted">Elke code is anders, geldt 45 dagen en werkt één keer. De klant vult hem in bij de stempelkaart, ook op de pc, of opent de link. Je stuurt het bericht zelf.</p>
+      <div class="shop-actions"><button type="button" class="btn btn--primary btn--sm" data-srm="mail">Nieuwe stempelcode maken</button></div><div id="srmMail"></div></div>`;
+    box.classList.add("is-open");
+  }
+  document.addEventListener("click", async ev => {
+    const b = ev.target.closest && ev.target.closest("[data-srm]"); if (!b) return;
+    const box = document.getElementById("salonRemote"), k = b.dataset.srm, $$ = s => box.querySelector(s);
+    if (k === "close"){ box.classList.remove("is-open"); box.innerHTML = ""; return; }
+    if (k === "check"){
+      const raw = ($$("#srmCode").value || "").trim(), out = $$("#srmResult"); if (!raw){ out.innerHTML = ""; return; }
+      const rw = await rewardParse(raw);
+      if (rw){
+        const led = salonRewardsLoad(), used = led[rw.key], until = new Date(rw.full.getTime()); until.setMonth(until.getMonth() + 3);
+        const fmt = d => d.toLocaleDateString("nl-BE", { day:"2-digit", month:"2-digit", year:"numeric" }), late = new Date() > until;   // v224: 08/12/2026 like advent
+        out.innerHTML = `<div class="gauge-detail"><p><b>🎁 Stempelkaart vol: ${esc(STAMP_REWARD.nl)}</b></p>
+          <p class="ingr-muted">Kaart vol sinds ongeveer ${esc(fmt(rw.full))}. Geldig tot ongeveer ${esc(fmt(until))}${late ? " (verlopen)" : ""}.</p>
+          ${used ? `<p>⚠️ Al gebruikt op ${esc(fmt(new Date(used)))}.</p>` : `<div class="shop-actions"><button type="button" class="chip chip--sm" data-srm="use" data-key="${esc(rw.key)}">✓ Korting toegepast: markeer als gebruikt</button></div>`}</div>`;
+        return;
+      }
+      if (/^[A-Z]\d{2}-/i.test(raw) || /^A\d{2}/i.test(raw) || /^T\d{2}/i.test(raw)){ box.classList.remove("is-open"); box.innerHTML = ""; submitAdventCode(raw, "manual"); return; }
+      out.innerHTML = `<p>❌ Code niet herkend. Controleer of alles juist is overgenomen.</p>`; return;
+    }
+    if (k === "use"){ const led = salonRewardsLoad(); led[b.dataset.key] = new Date().toISOString(); try { localStorage.setItem(SALON_REWARDS_KEY, JSON.stringify(led)); } catch(e){ /* ignore */ } $$("#srmResult").innerHTML = `<p>✅ Gemarkeerd als gebruikt.</p>`; return; }
+    if (k === "mail"){
+      let code = ""; try { code = await mailStampCode(); } catch(e){ /* ignore */ }
+      if (!code){ $$("#srmMail").innerHTML = `<p>De salonsleutel staat niet op dit toestel; open de salonmodus eerst.</p>`; return; }
+      const link = location.origin + location.pathname + "#stempelcode=" + code, msg = "Hier is je extra stempel voor de stempelkaart van Beauty & Coffee. Open deze link, of vul de code in bij de stempelkaart: " + link;
+      $$("#srmMail").innerHTML = `<p class="ingr-muted">Code (werkt 1 keer):</p><textarea class="pm-input" rows="4" readonly id="srmMailCode">${esc(code)}</textarea>
+        <div class="shop-actions"><button type="button" class="chip chip--sm" data-srm="copycode">Kopieer code</button><button type="button" class="chip chip--sm" data-srm="copylink">Kopieer link</button><a class="chip chip--sm" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer">WhatsApp</a><a class="chip chip--sm" href="mailto:?subject=${encodeURIComponent("Je extra stempel")}&body=${encodeURIComponent(msg)}">E-mail</a></div>`; return;
+    }
+    if (k === "copycode" || k === "copylink"){
+      const code = ($$("#srmMailCode") || {}).value || "", txt = k === "copycode" ? code : location.origin + location.pathname + "#stempelcode=" + code;
+      try { navigator.clipboard.writeText(txt).then(() => showToast("Gekopieerd."), () => window.prompt("Kopieer dit:", txt)); } catch(e){ window.prompt("Kopieer dit:", txt); } return;
+    }
+  });
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest && ev.target.closest("[data-action]"); if (!b) return;
+    if (b.dataset.action === "open-salon-remote") openSalonRemote();
+    if (b.dataset.action === "stamp-mail-submit"){ const el = b.closest(".loyalty-mail") && b.closest(".loyalty-mail").querySelector("input"); if (el){ submitMailCode(el.value).then(okk => { if (okk) el.value = ""; }); } }
+    if (b.dataset.action === "reward-restart") rewardRestart();
+    if (b.dataset.action === "reward-copy"){ const c = (document.querySelector("[data-reward-code]") || {}).dataset; const txt = c && c.code || ""; try { navigator.clipboard.writeText(txt).then(() => showToast("Gekopieerd."), () => window.prompt("Kopieer dit:", txt)); } catch(e){ window.prompt("Kopieer dit:", txt); } }
+  });
+  window.addEventListener("hashchange", handleStampHash);
   function loadScript(src){
     return new Promise((resolve, reject) => {
       const el = document.createElement("script");
@@ -5542,6 +5657,15 @@
       localData.stamps++;
       if (localData.stamps >= 10 && !localData.cardFullAt) localData.cardFullAt = new Date().toISOString();
       finishSalonCode(localData.stamps === 10 ? "stamp_card_full_toast" : "stamp_extra_toast", "stamp-extra");
+      return;
+    }
+    if (kind === "MAIL"){   // v222: one-time code sent by e-mail (also usable on a pc)
+      const used = Array.isArray(localData.mailUsed) ? localData.mailUsed : (localData.mailUsed = []);
+      if (used.includes(lastSalonCounter)){ closeStampScanner(); showToast(t("stamp_mail_used", state.lang)); return; }
+      used.push(lastSalonCounter); if (used.length > 60) used.shift();
+      localData.stamps++;
+      if (localData.stamps >= 10 && !localData.cardFullAt) localData.cardFullAt = new Date().toISOString();
+      finishSalonCode(localData.stamps === 10 ? "stamp_card_full_toast" : "stamp_extra_toast", "stamp-mail");
       return;
     }
     if (kind === "UNDO"){
