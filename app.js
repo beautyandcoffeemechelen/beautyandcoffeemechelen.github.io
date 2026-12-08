@@ -2319,11 +2319,7 @@
     Object.keys(d.skip || {}).slice(0, 400).forEach(k => { if (d.skip[k]) o.skip[String(k).slice(0, 160)] = 1; });
     o.showSkip = d.showSkip ? 1 : 0;
     if (Array.isArray(d.todos)) d.todos.slice(0, 200).forEach(q => { if (q && q.t) o.todos.push({ id:String(q.id || ("t" + Math.random().toString(36).slice(2, 8))).replace(/[^a-z0-9-]/gi, "-").slice(0, 30), t:String(q.t).slice(0, 400), d:accIsDate(q.d) ? q.d : "", done:q.done ? 1 : 0, note:String(q.note || "").slice(0, 400) }); });
-    else [["mhb", "Mrs. Highbrow: boek het terugbetalingsbewijs van bestelling #68145 (€ 35,85) in als creditnota en koppel de terugbetaling op je rekening aan die creditnota.", ""],
-      ["fysio", "FysioSupplies: boek de betaalde bijzondere btw (€ 15,32, datum 04/11/2026) in als kost bij een leverancier van het type particulier met de naam “Bijzondere btw-aangifte”, in dezelfde kostencategorie als de factuur van FysioSupplies. Koppel ze aan de bankbetaling.", ""],
-      ["q4", "Bijzondere btw-aangifte (formulier 629) voor het 4e kwartaal indienen via Intervat: factuur van de droogbloemengroothandel (oktober) en andere aankopen met verlegde btw tot eind december. Dexxter: indienen tussen 1 en 25 januari 2027.", "2027-01-20"],
-      ["lq", "Le Quartier: vraag of zij de roerende voorheffing hebben doorgestort en je een fiscale fiche bezorgen (nodig voor je aangifte personenbelasting), en vraag het resterende, nog niet uitbetaalde bedrag.", ""],
-      ["cs", "Bij elke figuratie- of reclameopdracht: laat de factuur opmaken via Creative Shelter (Craft-platform) en niet zelf.", ""]].forEach(([id, t, dd]) => o.todos.push({ id:"seed-" + id, t, d:dd, done:0, note:"Dexxter-support, nov 2026" }));
+    // Keep private bookkeeping reminders in this device's saved data, never in public source.
     if (!d.costs){   // v216: ready-made lines (amounts still to fill in) for the fixed costs Sandra named
       [["Water (behandelingen en was van de handdoeken)", "cabine"], ["Elektriciteit en gas (verwarming salon en onthaal, droogkast, toestellen, warm water)", "cabine"], ["Onthaal (koffie, thee, chocomelk)", "cabine"]].forEach(([n, sc], k) => o.costs.fixed.push({ id:"seed" + k, name:n, amt:0, per:"maand", scope:sc, prof:100 }));
       ["Watjes", "Tissues", "Oorstokjes", "Lipbrushes", "Wimperbrushes"].forEach((n, k) => o.costs.small.push({ id:"seeds" + k, name:n, cost:0 }));
@@ -2454,7 +2450,7 @@
     const ys = x.items.map(i => Number((i.date || "").slice(0, 4))).filter(Boolean).concat([cy - 1, cy]), y0 = Math.min(...ys), years = []; for (let k = y0; k <= cy; k++) years.push(k);
     const chip = (v, lb, on, a) => `<button type="button" class="chip chip--sm${on ? " is-on" : ""}" data-acc="${a}" data-v="${esc(v)}">${lb}</button>`;
     const head = `<div class="pop-chips">${chip("stock", "📦 Voorraad", ACC.tab === "stock", "tab")}${chip("docs", "🧾 Facturen", ACC.tab === "docs", "tab")}${chip("kassa", "💶 Kassa", ACC.tab === "kassa", "tab")}${chip("costs", "🧮 Kosten", ACC.tab === "costs", "tab")}${chip("health", "🩺 Gezondheid", ACC.tab === "health", "tab")}${chip("help", "🧭 Hulp & acties", ACC.tab === "help", "tab")}${chip("advice", "💡 Advies", ACC.tab === "advice", "tab")}${chip("dates", "🗓️ Data", ACC.tab === "dates", "tab")}</div>`;
-    const note = `<p class="ingr-muted">Enkel voor jou en enkel op dit toestel: dit gaat nooit naar GitHub. Wat je typt wordt onderweg bewaard als concept. Maak af en toe een back-up. Tel je producten per stuk? Dat staat bij <button type="button" class="btn btn--text btn--sm" data-action="open-inv">Voorraad per product</button>.</p>`;
+    const note = `<p class="ingr-muted">Alleen op dit toestel in deze browser; de app versleutelt dit niet en synchroniseert het niet. Beveilig je toestel met schijfversleuteling en een persoonlijk account, en bewaar back-ups op een beveiligde plek. Iedereen met toegang tot dit browserprofiel kan deze gegevens bekijken. Wat je typt wordt onderweg bewaard als concept. Tel je producten per stuk? Dat staat bij <button type="button" class="btn btn--text btn--sm" data-action="open-inv">Voorraad per product</button>.</p>`;
     if (ACC.tab === "docs") return head + note + accDocsSkeleton();
     if (ACC.tab === "health") return head + note + accHealthHtml();
     if (ACC.tab === "costs") return head + note + accCostsHtml(x);
@@ -2504,7 +2500,7 @@
       <div class="pop-chips">${chip("all", "Alles", ACC.filter === "all", "filter")}${chip("open", "Nog op voorraad", ACC.filter === "open", "filter")}${chip("gone", "Afgeboekt", ACC.filter === "gone", "filter")}</div>
       ${ACC.edit === "new" ? form({ id:"new", name:"", cat:"verkoop", supplier:"", inv:"", date:t0, qty:1, unit:"", cost:0, vat:21, exp:"", price:null, note:"" }) : ""}
       ${shown.length ? `<ol class="pop-list">${shown.map(card).join("")}</ol>` : `<p class="ingr-muted">Nog niets ingegeven. Stuur me je facturen, dan zet ik ze voor je klaar, of voeg ze zelf toe.</p>`}
-      <div class="shop-actions"><button type="button" class="chip chip--sm" data-acc="backup">Back-up (json)</button><button type="button" class="chip chip--sm" data-acc="restore">Herstellen uit bestand</button><input type="file" id="accFile" accept=".json,application/json" hidden></div>`;
+      <div class="shop-actions"><button type="button" class="chip chip--sm" data-acc="backup">Back-up (json)</button><button type="button" class="chip chip--sm" data-acc="restore">Herstellen uit bestand</button><input type="file" id="accFile" accept=".json,application/json" hidden><button type="button" class="chip chip--sm" data-acc="merge">Facturen toevoegen uit bestand</button><input type="file" id="accMerge" accept=".json,application/json" hidden></div>`;
   }
   function accRender(){ renderPriceList(); }
   document.addEventListener("click", ev => {
@@ -2543,6 +2539,7 @@
     if (a === "xlsx"){ try { accDownload(accXlsx(ACC.year), "voorraad-" + ACC.year + ".xlsx"); showToast("Excel gedownload: voorraad-" + ACC.year + ".xlsx"); } catch(e){ showToast("Excel maken mislukt."); } return; }
     if (a === "backup"){ x.lastBackup = accToday(); accSave(); accDownload(new Blob([JSON.stringify(x, null, 1)], { type:"application/json" }), "boekhouding-back-up-" + accToday() + ".json"); return; }
     if (a === "restore"){ const fi = $("#accFile"); if (fi) fi.click(); return; }
+    if (a === "merge"){ const fi = $("#accMerge"); if (fi) fi.click(); return; }
   });
   document.addEventListener("change", ev => {
     const fi = ev.target; if (!fi || fi.id !== "accFile" || !actSalon() || !fi.files || !fi.files[0]) return;
@@ -2551,6 +2548,33 @@
     rd.readAsText(f0);
   });
 
+
+  // v227: ADD invoices and stock lines from a file. Never replaces or deletes anything; invoices that already exist (same supplier + number) are skipped.
+  async function accMergeFile(j){
+    if (!j || j.kind !== "bc-add" || !Array.isArray(j.invoices)) throw new Error("format");
+    const x = accLoad(), have = new Set(x.docIdx.map(q => (String(q.party) + "|" + String(q.nr)).toLowerCase())), haveItem = new Set(x.items.map(i => i.id));
+    const inv = j.invoices.slice(0, 200).filter(v => v && v.id && v.party);
+    const fresh = inv.filter(v => !have.has((String(v.party) + "|" + String(v.nr || "")).toLowerCase()) && !x.docIdx.some(q => q.id === String(v.id).replace(/[^a-z0-9-]/gi, "-").slice(0, 30)));
+    const skipped = inv.length - fresh.length, nLines = fresh.reduce((n, v) => n + (Array.isArray(v.lines) ? v.lines.length : 0), 0);
+    if (!fresh.length){ showToast("Alles uit dit bestand staat er al in (" + skipped + " facturen overgeslagen)."); return; }
+    if (!window.confirm("Dit voegt " + fresh.length + " facturen en " + nLines + " voorraadregels toe" + (skipped ? " (" + skipped + " bestaan al en worden overgeslagen)" : "") + ". Er wordt niets vervangen of verwijderd. Doorgaan?")) return;
+    for (const v of fresh){
+      const m = docMeta({ id:String(v.id).replace(/[^a-z0-9-]/gi, "-").slice(0, 30), dir:"in", date:v.date, party:v.party, nr:v.nr, excl:v.excl, vat:v.vat, cat:v.cat, note:v.note, mention:0 });
+      await docPut(Object.assign({}, m, { name:"", type:"", size:0, blob:null, sent:0, sentAt:"", added:accToday(), imported:1 }));
+      accIndexDoc(m);
+      (Array.isArray(v.lines) ? v.lines : []).slice(0, 60).forEach((l, k) => {
+        const id = (m.id + "-" + k).slice(0, 40); if (haveItem.has(id)) return;
+        const it = accClean({ items:[{ id, name:l.name, cat:l.cat, supplier:m.party, inv:m.nr, date:m.date, qty:l.qty, unit:l.unit || "stuk", cost:l.cost, vat:m.vat, price:(l.price === undefined ? null : l.price), doc:m.id, note:l.note || ("uit factuur " + m.nr), mv:[] }] }).items[0];
+        if (it){ x.items.push(it); haveItem.add(id); }
+      });
+    }
+    accSave(); accRender(); showToast(fresh.length + " facturen toegevoegd" + (skipped ? ", " + skipped + " overgeslagen" : "") + ". Bijlagen (pdf) kan je later nog toevoegen.");
+  }
+  document.addEventListener("change", ev => {
+    const fi = ev.target; if (!fi || fi.id !== "accMerge" || !actSalon() || !fi.files || !fi.files[0]) return;
+    const f0 = fi.files[0]; if (f0.size > 2 * 1024 * 1024){ fi.value = ""; showToast("Bestand te groot."); return; }
+    const rd = new FileReader(); rd.onload = async () => { try { await accMergeFile(JSON.parse(String(rd.result || ""))); } catch(e){ showToast("Dat bestand is geen geldig invoerbestand."); } fi.value = ""; }; rd.readAsText(f0);
+  });
 
   /* ===== v209: Signature per line, invoices zone (+ share to Dexxter), business health ===== */
   const SIG_LINES = [
@@ -2619,7 +2643,7 @@
       ${P.dir === "out" ? "" : accLinesHtml(P)}
       <div class="shop-actions"><button type="button" class="btn btn--primary btn--sm" data-acc="docsave">Bewaren</button><button type="button" class="btn btn--outline btn--sm" data-acc="dexcopy">📋 Kopieer voor Dexxter</button><button type="button" class="btn btn--outline btn--sm" data-acc="doccancel">Annuleren</button></div></div>`;
     box.innerHTML = `<div class="shop-info"><p><b>Digitale bonnen en facturen</b></p>
-      <p class="ingr-muted">Bewaar hier je inkomende facturen en bonnetjes (leveranciers, salonproducten, apparatuur) en je uitgaande facturen. Ze blijven op dit toestel en gaan nooit naar GitHub.</p><details class="ingr-more"><summary>Waarom en hoe lang bewaren?</summary><p class="ingr-muted">Het bewaren hoort bij de btw-plicht of de vrijstellingsregeling: maak daarom af en toe een back-up (zip), en beveilig je e-mail en cloudopslag goed. De wettelijke bewaartermijn is volgens mijn algemene kennis meestal 7 jaar voor de boekhouding en tot 10 jaar voor btw-stukken: vraag het bevestigen aan Dexxter of je boekhouder.</p></details>
+      <p class="ingr-muted">Facturen en bonnetjes worden in de lokale browseropslag op dit toestel bewaard; de app uploadt ze niet. Deze opslag is niet door de app versleuteld en kan verloren gaan als browsergegevens worden gewist of het toestel verloren gaat. Bewaar originele documenten ook in Dexxter of een beveiligde, versleutelde opslag en maak veilige back-ups. Deel de ZIP-back-up niet via een openbare link.</p><details class="ingr-more"><summary>Waarom en hoe lang bewaren?</summary><p class="ingr-muted">Het bewaren hoort bij de btw-plicht of de vrijstellingsregeling: maak daarom af en toe een back-up (zip), en beveilig je e-mail en cloudopslag goed. De wettelijke bewaartermijn is volgens mijn algemene kennis meestal 7 jaar voor de boekhouding en tot 10 jaar voor btw-stukken: vraag het bevestigen aan Dexxter of je boekhouder.</p></details>
       <p>Dexxter-adres voor facturen: <input id="accAddr" type="email" autocomplete="off" placeholder="het adres dat Dexxter je gaf" value="${esc(addr)}" style="min-width:70%"> <button type="button" class="chip chip--sm" data-acc="docaddr">Bewaren</button></p>
       <p class="ingr-muted">Dit adres is persoonlijk: het staat nooit leesbaar in de app-code of de openbare repo. Het blijft alleen op dit toestel. ${addr ? "" : `<button type="button" class="chip chip--sm" data-acc="getaddr">🔑 Adres ophalen met je voorproefsleutel</button>`}</p></div>
       ${form}
@@ -2638,7 +2662,7 @@
   async function accDocSend(id){
     let addr = ""; try { addr = (localStorage.getItem(ACC_ADDR) || "").trim(); } catch(e){ /* ignore */ }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)){ showToast("Vul eerst het Dexxter-adres in en tik op Bewaren."); return; }
-    const d = await docGet(id); if (!d) return; const file = new File([d.blob], d.name || ("factuur." + accExt(d)), { type:d.type || "application/octet-stream" }), subj = "Factuur " + (d.party || "") + (d.nr ? " " + d.nr : "") + " " + d.date;
+    const d = await docGet(id); if (!d) return; if (!d.blob){ showToast("Bij deze factuur zit geen bestand (ingevoerd uit een lijst)."); return; } const file = new File([d.blob], d.name || ("factuur." + accExt(d)), { type:d.type || "application/octet-stream" }), subj = "Factuur " + (d.party || "") + (d.nr ? " " + d.nr : "") + " " + d.date;
     try { await navigator.clipboard.writeText(addr); } catch(e){ /* ignore */ }
     if (navigator.canShare && navigator.canShare({ files:[file] })){
       try { await navigator.share({ files:[file], title:subj, text:subj }); d.sent = 1; d.sentAt = accToday(); await docPut(d); showToast("Gedeeld. Adres gekopieerd: plak het bij Aan. Controleer later in Dexxter."); accDocsRender(); return; }
@@ -2650,7 +2674,7 @@
   async function accDocZip(y){
     const all = (await docAll()).filter(d => String(d.date).slice(0, 4) === String(y)); if (!all.length){ showToast("Geen stukken in " + y + "."); return; }
     const files = [], rows = [["Datum", "Soort", "Leverancier of klant", "Factuurnummer", "Zonder btw", "Btw %", "Categorie", "Opmerking", "Bestand", "Met Dexxter gedeeld"]];
-    for (const d of all.sort((a, b) => a.date.localeCompare(b.date))){ const nm = String(y) + "/" + (d.dir === "out" ? "uitgaand" : "inkomend") + "/" + d.date + "_" + accSlug(d.party) + (d.nr ? "_" + accSlug(d.nr) : "") + "_" + d.id.slice(-4) + "." + accExt(d); files.push({ name:nm, bytes:new Uint8Array(await d.blob.arrayBuffer()) }); rows.push([d.date, d.dir === "out" ? "uitgaand" : "inkomend", d.party, d.nr, String(d.excl).replace(".", ","), String(d.vat).replace(".", ","), d.cat, d.note, nm, d.sent ? d.sentAt : ""]); }
+    for (const d of all.sort((a, b) => a.date.localeCompare(b.date))){ const nm = String(y) + "/" + (d.dir === "out" ? "uitgaand" : "inkomend") + "/" + d.date + "_" + accSlug(d.party) + (d.nr ? "_" + accSlug(d.nr) : "") + "_" + d.id.slice(-4) + "." + accExt(d); if (d.blob) files.push({ name:nm, bytes:new Uint8Array(await d.blob.arrayBuffer()) }); rows.push([d.date, d.dir === "out" ? "uitgaand" : "inkomend", d.party, d.nr, String(d.excl).replace(".", ","), String(d.vat).replace(".", ","), d.cat, d.note, (d.blob ? nm : "(geen bijlage)"), d.sent ? d.sentAt : ""]); }
     const csv = "\uFEFF" + rows.map(r => r.map(c => '"' + String(c === undefined || c === null ? "" : c).replace(/"/g, '""') + '"').join(";")).join("\r\n");
     files.push({ name:"overzicht-" + y + ".csv", text:csv });
     accDownload(accZip(files, "application/zip"), "facturen-" + y + ".zip"); showToast("Zip gemaakt: facturen-" + y + ".zip");
@@ -2897,7 +2921,7 @@
       (async () => { try { if (P.id === "new"){ const f = P.file; await docPut(Object.assign(m, { name:f.name, type:f.type || "application/octet-stream", size:f.size, blob:f, sent:0, sentAt:"", added:accToday() })); } else { const old = await docGet(P.id); await docPut(Object.assign({}, old, m)); } accIndexDoc(m); if (m.dir === "in" && P.lines && P.lines.length){ const xs = accLoad(), iv = invData(); P.lines.forEach(l => { xs.items.push(accClean({ items:[{ id:"a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name:l.name, cat:l.cat, supplier:m.party, inv:m.nr, date:m.date, qty:l.qty, unit:"stuk", cost:Math.round(l.qty * l.price * 100) / 100, vat:m.vat, pid:l.pid, doc:m.id, note:"uit factuur " + m.nr, mv:[] }] }).items[0]); if (l.pid){ const r = iv.p[l.pid] || (iv.p[l.pid] = { n:0, per:0, left:null, sold:0 }); r.n = (r.n || 0) + l.qty; r.buy = l.price; r.vat = m.vat; } }); accSave(); invSave(iv); showToast(P.lines.length + " regel(s) in je voorraad gezet" + (P.lines.some(l => l.pid) ? " en bij Ingrediënten → Voorraad bijgewerkt." : ".")); P.lines = []; }
       if (m.dir === "in" && m.vat === 0 && accLoad().settings.status !== "plichtig" && accAddRemind({ id:m.id, party:m.party, date:m.date })) showToast("Factuur zonder btw: herinnering gezet voor de bijzondere btw-aangifte (" + accFmtD(accQuarterDeadline(m.date)) + "). Zie Advies."); drClear("doc:" + P.id); if (P.id === "new") docDel("draft-new").catch(() => {}); ACC.docForm = null; showToast("Bewaard."); accDocsRender(); } catch(e){ showToast("Bewaren mislukt: opslagruimte vol of geblokkeerd."); } })(); return;
     }
-    if (a === "docview"){ docGet(id).then(d => { if (d){ const u = URL.createObjectURL(d.blob); window.open(u, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(u), 60000); } }); return; }
+    if (a === "docview"){ docGet(id).then(d => { if (d && !d.blob){ showToast("Bij deze factuur zit geen bestand (ingevoerd uit een lijst)."); return; } if (d){ const u = URL.createObjectURL(d.blob); window.open(u, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(u), 60000); } }); return; }
     if (a === "docsend"){ accDocSend(id); return; }
     if (a === "docsent"){ docGet(id).then(async d => { if (!d) return; d.sent = d.sent ? 0 : 1; d.sentAt = d.sent ? accToday() : ""; await docPut(d); accDocsRender(); }); return; }
     if (a === "docedit"){ docGet(id).then(d => { if (!d) return; ACC.docForm = { lines:[], id:d.id, fileName:d.name, dir:d.dir, date:d.date, party:d.party, nr:d.nr, excl:d.excl, vat:d.vat, cat:d.cat, note:d.note }; accDocsRender(); }); return; }
@@ -5329,7 +5353,7 @@
      BarcodeDetector or else the open-source jsQR. */
   const STAMP_STEP_SECONDS = 30;
   const STAMP_QR_PREFIX = "BCSTAMP:";
-  const JSQR_SOURCES = ["assets/lib/jsQR.js", "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"];
+  const JSQR_SOURCES = ["assets/lib/jsQR.js"];
 
   function todayKey(){
     const d = new Date();
