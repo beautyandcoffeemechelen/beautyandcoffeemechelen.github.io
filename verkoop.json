@@ -1,6 +1,6 @@
 {
  "v": 1,
- "u": "2026-12-01T13:46:40.556Z",
+ "u": "2026-12-09T17:00:40.642Z",
  "cats": [
   "verzorging",
   "zepen",
@@ -374,20 +374,6 @@
    "price": 70,
    "qty": 1,
    "photo": "assets/verkoop/nieuw-mwajmk4j-mwajxuqh.jpg"
-  },
-  {
-   "id": "nieuw-mwafqk92",
-   "name": "Burgundy Embrace",
-   "desc": "Haal de warme, ontspannen sfeer van Beauty & Coffee in huis met Burgundy Embrace. Dit unieke, staande droogboeket is door mij met veel liefde en zorg zelf samengesteld. De combinatie van diepe burgundytinten, warme natuurtinten en speelse sprieten (zoals hazenstaartjes en tarwe) vormt een stijlvolle eyecatcher voor elk interieur. Het boeket is stevig gebonden met jute touw en is zo ontworpen dat het zonder vaas kan staan op een tafel, schap of dressoir.",
-   "ingr": "",
-   "cat": "boeketten",
-   "skin": "",
-   "tags": [],
-   "photos": [],
-   "status": "beschikbaar",
-   "price": 16,
-   "qty": 1,
-   "photo": "assets/verkoop/nieuw-mwafqk92-mwajxy9n.jpg"
   },
   {
    "id": "nieuw-mvxb7dv2",
