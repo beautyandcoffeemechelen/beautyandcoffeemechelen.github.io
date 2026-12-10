@@ -8418,6 +8418,16 @@
     for (let i = 0; i < max; i++) lists.forEach(x => { if (i < x.f.length) out.push({ th:x.th, text:x.f[i] }); });
     return out;
   }
+  function seasonHelloFor(th, year){      // v234: 'vandaag/het is' enkel op de dag zelf; ervoor 'binnenkort', erna 'net voorbij'
+    try {
+      if (!th || th.season || !th.date || (!th.soon && !th.past)) return th.hello;
+      const md = typeof th.date === "function" ? th.date(year) : th.date; if (!md) return th.hello;
+      const diff = seasonDays(seasonTodayKey(), `${year}-${md}`);
+      if (diff > 0 && th.soon) return th.soon;
+      if (diff < 0) return th.past || th.hello;
+      return th.hello;
+    } catch(e){ return th.hello; }
+  }
   function renderSeasonCard(){
     const card = $("#seasonCard");
     if (!card || !season.theme) return;
@@ -8431,7 +8441,7 @@
     const icons = (th.deco || []).map(d => d.e).slice(0, 1).join(" ");
     card.className = "season-card season-card--" + season.theme.id;
     card.innerHTML = `
-      <p class="season-card__hello"><span aria-hidden="true">${icons}</span> ${seasonText(th.hello, season.year)}</p>
+      <p class="season-card__hello"><span aria-hidden="true">${icons}</span> ${seasonText(seasonHelloFor(th, season.year), season.year)}</p>
       ${seasonDateHtml(th, season.year)}
       ${fact ? `<p class="season-card__fact"><b>${t("season_did_you_know", L)}</b> ${fact}</p>` : ""}
       ${closedNoticeHtml()}

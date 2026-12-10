@@ -1978,7 +1978,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v233 · 10/12/2026";
+const APP_VERSION = "v234 · 11/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -3425,6 +3425,20 @@ const GIFT_CARDS = {
    Zelfde knoppen, kaarten en opmaak als voorheen, enkel in een logischer volgorde met drie kopjes.
    Alleen zichtbaar voor Sandra via haar voorproeflink (?voorproef=...), tot HOME_V2_LIVE true staat.
    Klanten zien tot dan de klassieke startpagina. */
+/* v234: #voorproef werkt weer. #voorproef=SLEUTEL, of enkel #voorproef (dan gebruikt de app de sleutel die dit toestel
+   al kent; de allereerste keer vraagt ze hem eenmalig). Een foute sleutel doet niets. De sleutel blijft enkel op dit toestel. */
+(function(){
+  try {
+    const m = String(location.hash || "").match(/^#voorproef(?:=(.*))?$/i); if (!m) return;
+    let k = (m[1] || "").trim(); try { k = decodeURIComponent(k); } catch(e){}
+    if (!k){ try { k = localStorage.getItem("bc_pp_key") || sessionStorage.getItem("bc_pop_pk") || ""; } catch(e){} }
+    if (!k) k = String(window.prompt("Voorproefsleutel:") || "").trim();
+    if (!k || !previewMatch(k)) return;
+    try { localStorage.setItem("bc_pp_key", k); } catch(e){}
+    const q = new URLSearchParams(location.search); q.set("voorproef", k);
+    window.history.replaceState(null, "", location.pathname + "?" + q.toString());
+  } catch(e){ /* niets */ }
+})();
 const HOME_V2_LIVE = false;
 (function(){
   try {
@@ -3432,7 +3446,7 @@ const HOME_V2_LIVE = false;
     if (!on){
       let k = new URLSearchParams(location.search).get("voorproef") || "";
       try { k = k || sessionStorage.getItem("bc_home_pk") || ""; } catch(e){}
-      if (k && previewMatch(k)){ on = true; try { sessionStorage.setItem("bc_home_pk", k); } catch(e){} }
+      if (k && previewMatch(k)){ on = true; try { sessionStorage.setItem("bc_home_pk", k); localStorage.setItem("bc_pp_key", k); } catch(e){} }
     }
     if (on){
       document.documentElement.classList.add("home-v2");

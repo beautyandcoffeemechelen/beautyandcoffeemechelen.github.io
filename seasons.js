@@ -50,6 +50,7 @@ const SEASON_THEMES = [
      When themes share a day the app alternates their fun facts (see seasonFactItems in app.js). */
   { id:"singlesday", date:"11-11", from:10, to:0, fx:"stars", fxItems:["✨","🛍️"],
     deco:[{ e:"🧧", at:"tl" }, { e:"🛍️", at:"br" }, { e:"🎁", at:"bl" }],
+    soon:{ nl:"Binnenkort is het Chinese Singles’ Day (11.11): een dag om jezelf te verwennen! 🧧", en:"Soon it’s Chinese Singles’ Day (11.11): a day to treat yourself! 🧧", fr:"Bientôt, c’est la Fête des célibataires chinoise (11.11) : un jour pour se faire plaisir ! 🧧" },
     hello:{ nl:"11.11 is ook Chinese Singles’ Day: een dag om jezelf te verwennen! 🧧", en:"11.11 is also Chinese Singles’ Day: a day to treat yourself! 🧧", fr:"Le 11.11, c’est aussi la Fête des célibataires chinoise : un jour pour se faire plaisir ! 🧧" },
     facts:{
       nl:["Singles’ Day (11.11) begon in de jaren 90 bij studenten van de universiteit van Nanjing. Vier enen lijken op vier losse stokjes: vier singles. 🧧","In 2009 maakte Alibaba er een online shoppingdag van: slechts 27 webwinkels deden mee en toch werd er meer dan 50 miljoen yuan uitgegeven. 🛍️","Oorspronkelijk trakteerden singles zichzelf die dag op een cadeautje. Een verzorging is ook een mooi cadeau voor jezelf. 💆"],
@@ -61,6 +62,7 @@ const SEASON_THEMES = [
      (fallback 14 July). */
   { id:"thanksgiving", date:(yy => { const f = new Date(yy, 10, 1).getDay(); return "11-" + String(1 + ((4 - f + 7) % 7) + 21).padStart(2, "0"); }), from:2, to:0, fx:"stars", fxItems:["🍂","🧡"],
     deco:[{ e:"🦃", at:"tl" }, { e:"🍂", at:"br" }, { e:"🥧", at:"bl" }],
+    soon:{ nl:"Binnenkort is het Thanksgiving in Amerika: een dag van dankbaarheid! 🦃", en:"Soon it’s Thanksgiving in America: a day of gratitude! 🦃", fr:"Bientôt, c’est Thanksgiving en Amérique : un jour de gratitude ! 🦃" },
     hello:{ nl:"Vandaag is het Thanksgiving in Amerika: een dag van dankbaarheid! 🦃", en:"Today is Thanksgiving in America: a day of gratitude! 🦃", fr:"Aujourd’hui, c’est Thanksgiving en Amérique : un jour de gratitude ! 🦃" },
     facts:{
       nl:["Thanksgiving valt in de VS op de vierde donderdag van november: een dag om dankbaar te zijn en samen te eten. 🦃","President Roosevelt verplaatste Thanksgiving ooit van de laatste naar de vierde donderdag van november. Daar staat de feestdag nog steeds. 🍂","Even stilstaan bij wat goed gaat past bij een verzorging: een moment van rust voor jezelf. 🧡"],
@@ -68,6 +70,7 @@ const SEASON_THEMES = [
       fr:["Aux États-Unis, Thanksgiving tombe le quatrième jeudi de novembre : un jour pour dire merci et partager un repas. 🦃","Le président Roosevelt a un jour déplacé Thanksgiving du dernier au quatrième jeudi de novembre. C’est toujours là qu’il se trouve. 🍂","S’arrêter sur ce qui va bien s’accorde avec un soin : un moment de calme pour soi. 🧡"] } },
   { id:"blackfriday", date:(yy => { const f = new Date(yy, 10, 1).getDay(); return "11-" + String(1 + ((4 - f + 7) % 7) + 22).padStart(2, "0"); }), from:1, to:0, fx:"stars", fxItems:["🖤","✨"],
     deco:[{ e:"🛍️", at:"tl" }, { e:"🖤", at:"br" }, { e:"🏷️", at:"bl" }],
+    soon:{ nl:"Binnenkort is het Black Friday! 🖤", en:"Black Friday is coming up! 🖤", fr:"Le Black Friday approche ! 🖤" },
     hello:{ nl:"Het is Black Friday! 🖤", en:"It’s Black Friday! 🖤", fr:"C’est le Black Friday ! 🖤" },
     facts:{
       nl:["De naam Black Friday komt uit Philadelphia: de politie gebruikte hem in de jaren 60 voor de verkeerschaos en drukte op de dag na Thanksgiving. 🛍️","Dat “zwart” naar zwarte cijfers (winst) verwijst, is een later bedacht verhaal. De echte oorsprong is veel minder vrolijk: files en drukte. 🖤","In België duren de Black Friday-aanbiedingen vaak een hele maand. Kies bewust wat je echt nodig hebt, en gun jezelf iets dat blijft. 🏷️"],
@@ -75,6 +78,7 @@ const SEASON_THEMES = [
       fr:["Le nom Black Friday vient de Philadelphie : dans les années 1960, la police l’employait pour les embouteillages et la cohue du lendemain de Thanksgiving. 🛍️","Que le « noir » renvoie aux chiffres noirs (bénéfices) est une histoire inventée après coup. L’origine réelle est bien moins gaie : embouteillages et foule. 🖤","En Belgique, les offres du Black Friday durent souvent tout un mois. Choisissez ce dont vous avez vraiment besoin et offrez-vous quelque chose qui dure. 🏷️"] } },
   { id:"cybermonday", date:(yy => { const f = new Date(yy, 10, 1).getDay(); const d = 1 + ((4 - f + 7) % 7) + 25; return d > 30 ? "12-" + String(d - 30).padStart(2, "0") : "11-" + String(d).padStart(2, "0"); }), from:2, to:1, fx:"stars", fxItems:["✨","💻"],
     deco:[{ e:"💻", at:"tl" }, { e:"🛒", at:"br" }, { e:"🎁", at:"bl" }],
+    soon:{ nl:"Binnenkort is het Cyber Monday! 💻", en:"Cyber Monday is coming up! 💻", fr:"Le Cyber Monday approche ! 💻" },
     hello:{ nl:"Het is Cyber Monday! 💻", en:"It’s Cyber Monday! 💻", fr:"C’est le Cyber Monday ! 💻" },
     facts:{
       nl:["Cyber Monday werd in 2005 bedacht door Shop.org, de online-afdeling van de Amerikaanse handelsfederatie NRF. 💻","De naam komt van mensen die op de maandag na Thanksgiving vanaf hun werk online gingen winkelen. 🛒","In België is Cyber Monday vaak drukker dan Black Friday: in 2024 had hij 12% meer zendingen en in 2025 14% meer. 📦"],
@@ -82,6 +86,8 @@ const SEASON_THEMES = [
       fr:["Le Cyber Monday a été inventé en 2005 par Shop.org, la branche en ligne de la fédération américaine NRF. 💻","Le nom vient des gens qui faisaient leurs achats en ligne depuis leur bureau le lundi après Thanksgiving. 🛒","En Belgique, le Cyber Monday est souvent plus chargé que le Black Friday : 12 % d’envois en plus en 2024 et 14 % en 2025. 📦"] } },
   { id:"doubletwelve", date:"12-12", from:4, to:1, fx:"stars", fxItems:["🧧","✨"],
     deco:[{ e:"🧧", at:"tl" }, { e:"🎁", at:"br" }, { e:"✨", at:"bl" }],
+    soon:{ nl:"Binnenkort is het dubbele twaalf (12.12)! 🧧", en:"Soon it’s Double Twelve (12.12)! 🧧", fr:"Bientôt, c’est le Double Douze (12.12) ! 🧧" },
+    past:{ nl:"Gisteren was het dubbele twaalf (12.12) 🧧", en:"Yesterday was Double Twelve (12.12) 🧧", fr:"Hier, c’était le Double Douze (12.12) 🧧" },
     hello:{ nl:"Vandaag is het dubbele twaalf (12.12)! 🧧", en:"Today is Double Twelve (12.12)! 🧧", fr:"Aujourd’hui, c’est le Double Douze (12.12) ! 🧧" },
     facts:{
       nl:["Dubbele twaalf (12.12) is een Chinese online shoppingdag. Taobao (Alibaba) startte hem in 2012 voor kleine en middelgrote verkopers. 🧧","Hij kwam een maand na Singles’ Day (11.11), voor wie na 11.11 nog zin had in een koopje. 🎁","12.12 is de laatste grote actiedag van het Chinese winkeljaar, net voor Kerst en Nieuwjaar. ✨"],
@@ -89,6 +95,8 @@ const SEASON_THEMES = [
       fr:["Le Double Douze (12.12) est une journée d’achats en ligne chinoise. Taobao (Alibaba) l’a lancée en 2012 pour les petits et moyens vendeurs. 🧧","Elle est arrivée un mois après la Fête des célibataires (11.11), pour ceux qui avaient encore envie d’une bonne affaire. 🎁","Le 12.12 est la dernière grande journée promotionnelle de l’année commerciale chinoise, juste avant Noël et le Nouvel An. ✨"] } },
   { id:"primeday", date:(yy => ({ 2025:"07-08", 2026:"06-23" })[yy] || "07-14"), from:2, to:3, fx:"stars", fxItems:["📦","✨"],
     deco:[{ e:"📦", at:"tl" }, { e:"✨", at:"br" }, { e:"🎁", at:"bl" }],
+    soon:{ nl:"Binnenkort is het Amazon Prime Day! 📦", en:"Amazon Prime Day is coming up! 📦", fr:"L’Amazon Prime Day approche ! 📦" },
+    past:{ nl:"Amazon Prime Day is net voorbij 📦", en:"Amazon Prime Day has just ended 📦", fr:"L’Amazon Prime Day vient de se terminer 📦" },
     hello:{ nl:"Het is Amazon Prime Day! 📦", en:"It’s Amazon Prime Day! 📦", fr:"C’est le Prime Day d’Amazon ! 📦" },
     facts:{
       nl:["Amazon Prime Day is een jaarlijkse koopjesdag voor Prime-leden. In 2026 liep hij van 23 tot 26 juni, vroeger dan het gebruikelijke juli. 📦","Prime Day duurde vroeger twee dagen. Sinds 2025 duurt hij vier dagen. ✨","In het najaar volgt er meestal nog een tweede Prime-actie, in oktober. 🎁"],
