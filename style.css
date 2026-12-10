@@ -1616,3 +1616,29 @@ button.gauge--btn.is-open{border-color:var(--gold,#b8975a)}
 .reward-code__c{font-size:1.15rem;letter-spacing:.06em;word-break:break-all}
 .loyalty-mail summary{cursor:pointer;margin-top:.6rem;font-weight:600}
 .reward-restart{margin:.8rem 0 0}
+
+/* ---- v232: logischer opgebouwde startpagina (enkel met html.home-v2) ---- */
+.home-h{ display:none; }
+html.home-v2 section[data-step="welcome"].is-active{ display:flex; flex-direction:column; }
+html.home-v2 .home-h{ display:block; margin:22px 0 0; padding-bottom:.3rem; border-bottom:1px solid var(--gold,#b8975a); font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-ink,#8a6a2f); }
+html.home-v2 section[data-step="welcome"] > #apptCard{ order:10; }
+html.home-v2 section[data-step="welcome"] > #returningUserBlock{ order:11; }
+html.home-v2 section[data-step="welcome"] > #accBanner{ order:12; }
+html.home-v2 section[data-step="welcome"] > #bookHub{ order:20; }
+html.home-v2 section[data-step="welcome"] > .welcome-stampcard{ order:25; }
+html.home-v2 section[data-step="welcome"] > #actionsBlockWelcome{ order:30; }
+html.home-v2 section[data-step="welcome"] > #adventCard{ order:31; margin-top:14px; }
+html.home-v2 section[data-step="welcome"] > #seasonCard{ order:32; margin-top:14px; }
+html.home-v2 section[data-step="welcome"] > .home-h--offer{ order:40; }
+html.home-v2 section[data-step="welcome"] > .welcome-pricelist{ order:41; margin-top:0; }
+html.home-v2 section[data-step="welcome"] > .welcome-shop[data-shop-slot]{ order:42; }
+html.home-v2 section[data-step="welcome"] > .welcome-giftcard{ order:43; }
+html.home-v2 section[data-step="welcome"] > .home-h--prac{ order:50; }
+html.home-v2 section[data-step="welcome"] > .welcome-findme{ order:51; margin-top:0; }
+html.home-v2 section[data-step="welcome"] > .welcome-photomoment{ order:52; margin-top:0; }
+html.home-v2 section[data-step="welcome"] > .welcome-search{ order:53; margin-top:14px; }
+html.home-v2 section[data-step="welcome"] > .welcome-houserules{ order:54; }
+html.home-v2 section[data-step="welcome"] > #welcomeAcc{ order:60; }
+html.home-v2 section[data-step="welcome"] > #changeProfileLink{ order:70; }
+/* blog, reviews en nieuwsbrief enkel op de startpagina, niet onder elk scherm */
+html.home-v2 body:not([data-step="welcome"]) #reviewsCard, html.home-v2 body:not([data-step="welcome"]) #newsCard, html.home-v2 body:not([data-step="welcome"]) #newsletterCard{ display:none !important; }

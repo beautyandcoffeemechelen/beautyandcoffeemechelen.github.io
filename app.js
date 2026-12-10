@@ -2500,7 +2500,7 @@
       <div class="pop-chips">${chip("all", "Alles", ACC.filter === "all", "filter")}${chip("open", "Nog op voorraad", ACC.filter === "open", "filter")}${chip("gone", "Afgeboekt", ACC.filter === "gone", "filter")}</div>
       ${ACC.edit === "new" ? form({ id:"new", name:"", cat:"verkoop", supplier:"", inv:"", date:t0, qty:1, unit:"", cost:0, vat:21, exp:"", price:null, note:"" }) : ""}
       ${shown.length ? `<ol class="pop-list">${shown.map(card).join("")}</ol>` : `<p class="ingr-muted">Nog niets ingegeven. Stuur me je facturen, dan zet ik ze voor je klaar, of voeg ze zelf toe.</p>`}
-      <div class="shop-actions"><button type="button" class="chip chip--sm" data-acc="backup">Back-up (json)</button><button type="button" class="chip chip--sm" data-acc="restore">Herstellen uit bestand</button><input type="file" id="accFile" accept=".json,application/json" hidden><button type="button" class="chip chip--sm" data-acc="merge">Facturen toevoegen uit bestand</button><input type="file" id="accMerge" accept=".json,application/json" hidden></div>`;
+      <div class="shop-actions"><button type="button" class="chip chip--sm" data-acc="backup">Back-up (json)</button><button type="button" class="chip chip--sm" data-acc="restore">Herstellen uit bestand</button><input type="file" id="accFile" accept=".json,application/json" hidden><button type="button" class="chip chip--sm" data-acc="merge">Facturen toevoegen uit bestand</button><input type="file" id="accMerge" hidden></div>`;
   }
   function accRender(){ renderPriceList(); }
   document.addEventListener("click", ev => {
@@ -2552,9 +2552,12 @@
   // v227: ADD invoices and stock lines from a file. Never replaces or deletes anything; invoices that already exist (same supplier + number) are skipped.
   async function accMergeFile(j){
     if (!j || j.kind !== "bc-add" || !Array.isArray(j.invoices)) throw new Error("format");
-    const x = accLoad(), have = new Set(x.docIdx.map(q => (String(q.party) + "|" + String(q.nr)).toLowerCase())), haveItem = new Set(x.items.map(i => i.id));
+    const x = accLoad(), haveItem = new Set(x.items.map(i => i.id));
     const inv = j.invoices.slice(0, 200).filter(v => v && v.id && v.party);
-    const fresh = inv.filter(v => !have.has((String(v.party) + "|" + String(v.nr || "")).toLowerCase()) && !x.docIdx.some(q => q.id === String(v.id).replace(/[^a-z0-9-]/gi, "-").slice(0, 30)));
+    // an invoice already exists when the number matches and the supplier name matches OR the amount (excl. VAT) matches: the name may be written differently
+    const normNr = s2 => String(s2 || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const sameInv = (v, q) => { const a2 = normNr(v.nr), b2 = normNr(q.nr); if (a2 && a2 === b2 && (normNr(v.party) === normNr(q.party) || Math.abs(Number(v.excl) - Number(q.excl)) < 0.02)) return true; return q.id === String(v.id).replace(/[^a-z0-9-]/gi, "-").slice(0, 30); };
+    const fresh = inv.filter(v => !x.docIdx.some(q => sameInv(v, q)));
     const skipped = inv.length - fresh.length, nLines = fresh.reduce((n, v) => n + (Array.isArray(v.lines) ? v.lines.length : 0), 0);
     if (!fresh.length){ showToast("Alles uit dit bestand staat er al in (" + skipped + " facturen overgeslagen)."); return; }
     if (!window.confirm("Dit voegt " + fresh.length + " facturen en " + nLines + " voorraadregels toe" + (skipped ? " (" + skipped + " bestaan al en worden overgeslagen)" : "") + ". Er wordt niets vervangen of verwijderd. Doorgaan?")) return;
@@ -2571,7 +2574,7 @@
     accSave(); accRender(); showToast(fresh.length + " facturen toegevoegd" + (skipped ? ", " + skipped + " overgeslagen" : "") + ". Bijlagen (pdf) kan je later nog toevoegen.");
   }
   document.addEventListener("change", ev => {
-    const fi = ev.target; if (!fi || fi.id !== "accMerge" || !actSalon() || !fi.files || !fi.files[0]) return;
+    const fi = ev.target; if (!fi || (fi.id !== "accMerge" && fi.id !== "accMergeTop") || !actSalon() || !fi.files || !fi.files[0]) return;
     const f0 = fi.files[0]; if (f0.size > 2 * 1024 * 1024){ fi.value = ""; showToast("Bestand te groot."); return; }
     const rd = new FileReader(); rd.onload = async () => { try { await accMergeFile(JSON.parse(String(rd.result || ""))); } catch(e){ showToast("Dat bestand is geen geldig invoerbestand."); } fi.value = ""; }; rd.readAsText(f0);
   });
@@ -2647,7 +2650,7 @@
       <p>Dexxter-adres voor facturen: <input id="accAddr" type="email" autocomplete="off" placeholder="het adres dat Dexxter je gaf" value="${esc(addr)}" style="min-width:70%"> <button type="button" class="chip chip--sm" data-acc="docaddr">Bewaren</button></p>
       <p class="ingr-muted">Dit adres is persoonlijk: het staat nooit leesbaar in de app-code of de openbare repo. Het blijft alleen op dit toestel. ${addr ? "" : `<button type="button" class="chip chip--sm" data-acc="getaddr">🔑 Adres ophalen met je voorproefsleutel</button>`}</p></div>
       ${form}
-      <div class="shop-actions"><label class="btn btn--primary btn--sm">📷 Foto nemen<input type="file" id="accDocCam" accept="image/*" capture="environment" hidden></label><label class="btn btn--outline btn--sm">📎 Bestand kiezen<input type="file" id="accDocFile" accept="image/*,application/pdf" hidden></label><label class="btn btn--outline btn--sm">📄 E-factuur (UBL/XML)<input type="file" id="accUblTop" accept=".xml,application/xml,text/xml" hidden></label></div>
+      <div class="shop-actions"><label class="btn btn--primary btn--sm">📷 Foto nemen<input type="file" id="accDocCam" accept="image/*" capture="environment" hidden></label><label class="btn btn--outline btn--sm">📎 Bestand kiezen<input type="file" id="accDocFile" accept="image/*,application/pdf" hidden></label><label class="btn btn--outline btn--sm">📄 E-factuur (UBL/XML)<input type="file" id="accUblTop" accept=".xml,application/xml,text/xml" hidden></label><label class="btn btn--outline btn--sm">📥 Facturen uit lijst (json)<input type="file" id="accMergeTop" hidden></label></div>
       <div class="pop-chips">${ys.map(k => ch(String(k), String(k), k === y, "docyear")).join("")}</div>
       <div class="pop-chips">${ch("all", "Alles", dirF === "all", "docdir")}${ch("in", "Aankoop", dirF === "in", "docdir")}${ch("out", "Verkoop (Dexxter)", dirF === "out", "docdir")}${ch("open", onlyOpen ? "✓ Aankoop nog niet doorgestuurd" : "Aankoop nog niet doorgestuurd", onlyOpen, "docopen")}</div>
       <p class="ingr-muted">${y}: aankoopfacturen ${esc(accEur(sum("in")))} · verkoopfacturen ${esc(accEur(sum("out")))} (zonder btw) · ${all.filter(d => String(d.date).slice(0, 4) === String(y)).length} stukken</p>
@@ -8193,9 +8196,27 @@
     closeStampScanner();
     advHandleCode(p);
   }
+  // v229: a typed code with look-alike mistakes (B/R, 8/B, S/5 ...): suggest the code that does pass the check
+  const ADV_LOOKALIKE = { B:["8","R"], "8":["B"], R:["B"], S:["5"], "5":["S"], Z:["2"], "2":["Z"], U:["V"], V:["U"], M:["N"], N:["M","H"], H:["N"], D:["P"], P:["D"], Q:["G"], G:["Q"], E:["F"], F:["E"], K:["X"], X:["K"] };
+  async function advSuggest(p){
+    const m = /^([AT])(\d{2})-([A-Z2-9]{5})-([A-Z2-9]{4})$/.exec(String(p.code || "")); if (!m) return [];
+    const day = Number(m[2]); if (day < 1 || day > 25) return [];
+    const all = (m[3] + m[4]).split(""), found = [];
+    const test = async arr => { const id = arr.slice(0, 5).join(""), c = arr.slice(5).join(""); if (await advCheck(m[1], day, id) === c) found.push(m[1] + m[2] + "-" + id + "-" + c); };
+    for (let i = 0; i < 9; i++) for (const a2 of (ADV_LOOKALIKE[all[i]] || [])){
+      const x = all.slice(); x[i] = a2; await test(x);
+      for (let k = i + 1; k < 9; k++) for (const b2 of (ADV_LOOKALIKE[all[k]] || [])){ const y = x.slice(); y[k] = b2; await test(y); }
+    }
+    return Array.from(new Set(found)).slice(0, 3);
+  }
   function advHandleCode(p){
     const L = state.lang;
-    if (!p.valid) return showAdventResult("bad", t("adv_res_invalid", L), p.code);
+    if (!p.valid){
+      showAdventResult("bad", t("adv_res_invalid", L), p.code);
+      advSuggest(p).then(list => { const ov = $("#advResultOverlay"), c = ov && ov.querySelector(".adv-result__code"); if (!c || !list.length) return;
+        c.insertAdjacentHTML("afterend", `<p class="adv-result__did">${t("adv_res_didyoumean", L)} ${list.map(q => `<button type="button" class="chip chip--sm" data-advres="retry:${q}">${q}</button>`).join(" ")}</p>`); }).catch(() => {});
+      return;
+    }
     if (p.prefix === "T" && !advPreview) return showAdventResult("bad", t("adv_res_test", L), p.code);
     if (p.prefix === "A" && advPreview) return showAdventResult("bad", t("adv_res_real_in_test", L), p.code);
     if (!advDoor(p.day)) return showAdventResult("bad", t("adv_res_invalid", L), p.code);
@@ -8307,6 +8328,7 @@
       const act = a.dataset.advres;
       if (act === "close"){ ov.remove(); return; }
       if (act === "next"){ ov.remove(); openStampScanner("advent"); return; }
+      if (act.startsWith("retry:")){ ov.remove(); submitAdventCode(act.slice(6), "manual"); return; }
       if (p && act.startsWith("repl:")){ ov.remove(); advHandleCode(Object.assign({}, p, { replaceWith: act.slice(5) })); return; }
       if (p && act === "force"){ ov.remove(); advHandleCode(Object.assign({}, p, { force:true })); return; }
       if (p && (act === "redeem" || act === "book" || act === "void")) advAction(act, p);

@@ -1978,7 +1978,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v228 · 07/12/2026";
+const APP_VERSION = "v232 · 10/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -3420,3 +3420,20 @@ const GIFT_CARDS = {
     { n:"202602", a:100, issued:"2026-10-18", valid:"2028-10-18", paper:true }
   ]
 };
+
+/* ===== v232: nieuwe, logischer opgebouwde startpagina =====
+   Zelfde knoppen, kaarten en opmaak als voorheen, enkel in een logischer volgorde met drie kopjes.
+   Alleen zichtbaar voor Sandra via haar voorproeflink (?voorproef=...), tot HOME_V2_LIVE true staat.
+   Klanten zien tot dan de klassieke startpagina. */
+const HOME_V2_LIVE = false;
+(function(){
+  try {
+    let on = HOME_V2_LIVE === true;
+    if (!on){
+      let k = new URLSearchParams(location.search).get("voorproef") || "";
+      try { k = k || sessionStorage.getItem("bc_home_pk") || ""; } catch(e){}
+      if (k && previewMatch(k)){ on = true; try { sessionStorage.setItem("bc_home_pk", k); } catch(e){} }
+    }
+    if (on) document.documentElement.classList.add("home-v2");
+  } catch(e){ /* klassieke startpagina */ }
+})();
