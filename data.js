@@ -1978,7 +1978,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v232 · 10/12/2026";
+const APP_VERSION = "v233 · 10/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -3434,6 +3434,13 @@ const HOME_V2_LIVE = false;
       try { k = k || sessionStorage.getItem("bc_home_pk") || ""; } catch(e){}
       if (k && previewMatch(k)){ on = true; try { sessionStorage.setItem("bc_home_pk", k); } catch(e){} }
     }
-    if (on) document.documentElement.classList.add("home-v2");
+    if (on){
+      document.documentElement.classList.add("home-v2");
+      const tag = function(){ const w = document.querySelector('section[data-step="welcome"]'); if (!w || w.querySelector(".home-v2-tag")) return;
+        const p = document.createElement("p"); p.className = "home-v2-tag";
+        p.textContent = HOME_V2_LIVE === true ? "" : "Nieuwe startpagina (voorproef): enkel jij ziet dit. Klanten zien nog de klassieke.";
+        if (p.textContent) w.insertBefore(p, w.firstChild); };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tag); else tag();
+    }
   } catch(e){ /* klassieke startpagina */ }
 })();
