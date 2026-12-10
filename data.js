@@ -1978,7 +1978,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v234 · 11/12/2026";
+const APP_VERSION = "v235 · 11/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -2120,7 +2120,7 @@ function bcSha256Hex(msg){
    not the key itself. Want a new key? Ask Claude: it gives you a new key
    and the new fingerprint to put here. */
 const PREVIEW_KEY_HASH = "2640ee55d235adb3ee52b367ff487017d24a11f42152ec737bc7fe70f283a995";
-function previewMatch(k, h){ try { return !!k && !!(h || PREVIEW_KEY_HASH) && bcSha256Hex(String(k)) === (h || PREVIEW_KEY_HASH); } catch(e){ return false; } }
+function previewMatch(k, h){ try { return !!k && !!(h || PREVIEW_KEY_HASH) && bcSha256Hex(String(k).replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\s+/g, "").toUpperCase()) === (h || PREVIEW_KEY_HASH); } catch(e){ return false; } }
 const PREVIEW_KEY = PREVIEW_KEY_HASH;   // kept as a name for the places that pass it on; it is a fingerprint, never the key
 
 /* EVERY YEAR AGAIN: the calendar comes back by itself each year on the same
@@ -3433,7 +3433,8 @@ const GIFT_CARDS = {
     let k = (m[1] || "").trim(); try { k = decodeURIComponent(k); } catch(e){}
     if (!k){ try { k = localStorage.getItem("bc_pp_key") || sessionStorage.getItem("bc_pop_pk") || ""; } catch(e){} }
     if (!k) k = String(window.prompt("Voorproefsleutel:") || "").trim();
-    if (!k || !previewMatch(k)) return;
+    if (!k) return;
+    if (!previewMatch(k)){ try { window.alert("Deze voorproefsleutel klopt niet met deze versie van de app. Open diagnose.html om hem te testen."); } catch(e){} return; }
     try { localStorage.setItem("bc_pp_key", k); } catch(e){}
     const q = new URLSearchParams(location.search); q.set("voorproef", k);
     window.history.replaceState(null, "", location.pathname + "?" + q.toString());
