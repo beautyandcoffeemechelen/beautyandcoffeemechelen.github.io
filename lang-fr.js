@@ -100,6 +100,7 @@
   "share_button": "Partager votre match",
   "download_button": "Télécharger l'image",
   "menu_cta": "Voir la carte et les tarifs",
+  "home_actions_row": "✨ Offres",
   "home_g_offer": "Offre",
   "home_g_practical": "Pratique",
   "pricelist_button": "Voir les tarifs",

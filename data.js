@@ -1978,7 +1978,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v236 · 11/12/2026";
+const APP_VERSION = "v237 · 11/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -3446,6 +3446,19 @@ const GIFT_CARDS = {
     const q = new URLSearchParams(location.search); q.set("voorproef", k);
     window.history.replaceState(null, "", location.pathname + "?" + q.toString());
   } catch(e){ /* niets */ }
+})();
+/* v237: rij "Acties" in de lijst klapt het blok met lopende acties open of dicht (enkel nieuwe startpagina) */
+(function(){
+  try {
+    document.addEventListener("click", function(e){
+      const r = e.target && e.target.closest ? e.target.closest("#actionsRow") : null; if (!r) return;
+      document.documentElement.classList.toggle("acties-open");
+    });
+    const sync = function(){ const b = document.getElementById("actionsBlockWelcome"), r = document.getElementById("actionsRow"); if (!b || !r) return;
+      r.hidden = !(b.textContent || "").trim(); };
+    const init = function(){ sync(); const b = document.getElementById("actionsBlockWelcome"); if (b && window.MutationObserver) new MutationObserver(sync).observe(b, { childList:true, subtree:true, characterData:true }); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  } catch(e){}
 })();
 const HOME_V2_LIVE = false;
 (function(){
