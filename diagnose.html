@@ -4,15 +4,18 @@
 <style>body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#efe6d6;color:#2b1d12}h1{font-size:1.3rem;margin:.2em 0 .6em}.b{background:#fff8ec;border:1px solid #cbbfae;border-radius:14px;padding:12px 14px;margin:10px 0}.ok{color:#1d6b2f;font-weight:600}.bad{color:#a12626;font-weight:600}input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #b8975a;border-radius:10px}button{font:inherit;font-weight:600;padding:12px 16px;border-radius:999px;border:none;background:#d4a85c;color:#2b1d12;margin:6px 6px 0 0}small{color:#6b5a48}</style></head>
 <body><h1>Diagnose</h1>
 <div class="b"><b>Welke versie staat er online?</b><div id="ver">…</div><small>Bij dit bestand gelezen: data.js (net opgehaald, niet uit het geheugen).</small></div>
-<div class="b"><b>Test je voorproefsleutel</b><input id="k" autocomplete="off" autocapitalize="characters" placeholder="Plak hier je sleutel"><button id="t">Testen</button><div id="res"></div><small>De sleutel verlaat dit toestel niet.</small></div>
+<div class="b"><b>Nieuwe startpagina bekijken (zonder sleutel)</b><div><button id="nw">Bekijk de nieuwe startpagina (eenmalig)</button><button id="kl">Terug naar de klassieke</button></div><small>Geldt enkel voor die ene keer. Open je de gewone link, dan zie je weer de klassieke.</small></div>
+<div class="b"><b>Test je voorproefsleutel (enkel voor de adventkalender-datums)</b><input id="k" autocomplete="off" autocapitalize="characters" placeholder="Plak hier je sleutel"><button id="t">Testen</button><div id="res"></div><small>De sleutel verlaat dit toestel niet.</small></div>
 <div class="b"><b>Geheugen van de app</b><div id="sw">…</div><button id="clr">App-geheugen wissen en herladen</button><div><small>Wist alleen de opgeslagen kopie van de app (cache en service worker). Je stempels, instellingen en salonsleutel blijven staan.</small></div></div>
 <div class="b"><a href="./index.html">Terug naar de app</a></div>
 <script src="data.js?t=1"></script>
 <script>
 document.getElementById("ver").textContent=(typeof APP_VERSION!=="undefined"?APP_VERSION:"onbekend")+" · nieuwe startpagina voor iedereen: "+(typeof HOME_V2_LIVE!=="undefined"&&HOME_V2_LIVE?"ja":"nee");
+document.getElementById("nw").onclick=function(){location.href="./index.html?nieuw=1&v="+Date.now()};
+document.getElementById("kl").onclick=function(){try{localStorage.removeItem("bc_home_v2")}catch(e){}location.href="./index.html?v="+Date.now()};
 document.getElementById("t").onclick=function(){var k=document.getElementById("k").value.trim(),r=document.getElementById("res");
  var ok=false;try{ok=previewMatch(k)}catch(e){}
- r.innerHTML=ok?'<span class="ok">Deze sleutel klopt met deze versie van de app.</span>':'<span class="bad">Deze sleutel klopt NIET met deze versie.</span> Controleer hoofdletters, streepjes en spaties.';};
+ r.innerHTML=ok?'<span class="ok">Deze sleutel klopt met deze versie van de app.</span>':'<span class="bad">Deze sleutel klopt NIET met deze versie.</span> Controleer hoofdletters, streepjes en spaties. (Ingevoerd: '+k.length+' tekens.)';};
 (async function(){var s=document.getElementById("sw");try{var regs=await navigator.serviceWorker.getRegistrations();var ks=await caches.keys();s.textContent="Service worker: "+regs.length+" · caches: "+(ks.join(", ")||"geen")}catch(e){s.textContent="niet beschikbaar"}})();
 document.getElementById("clr").onclick=async function(){try{(await navigator.serviceWorker.getRegistrations()).forEach(function(r){r.unregister()});(await caches.keys()).forEach(function(k){caches.delete(k)})}catch(e){}setTimeout(function(){location.href="./index.html?v="+Date.now()},600)};
 </script></body></html>

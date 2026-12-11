@@ -1978,7 +1978,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v235 · 11/12/2026";
+const APP_VERSION = "v238 · 11/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -2120,7 +2120,14 @@ function bcSha256Hex(msg){
    not the key itself. Want a new key? Ask Claude: it gives you a new key
    and the new fingerprint to put here. */
 const PREVIEW_KEY_HASH = "2640ee55d235adb3ee52b367ff487017d24a11f42152ec737bc7fe70f283a995";
-function previewMatch(k, h){ try { return !!k && !!(h || PREVIEW_KEY_HASH) && bcSha256Hex(String(k).replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\s+/g, "").toUpperCase()) === (h || PREVIEW_KEY_HASH); } catch(e){ return false; } }
+function previewMatch(k, h){ try {
+  const H = h || PREVIEW_KEY_HASH; if (!k || !H) return false;
+  const base = String(k).replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\s+/g, "").toUpperCase();
+  if (bcSha256Hex(base) === H) return true;
+  const raw = String(k).toUpperCase().replace(/[^A-Z0-9]/g, "");   // spaties, streepjes, vreemde tekens weg, dan opnieuw in groepjes van 4
+  if (raw.indexOf("BC") === 0){ const g = raw.slice(2).match(/.{1,4}/g) || []; if (bcSha256Hex("BC-" + g.join("-")) === H) return true; }
+  return bcSha256Hex(raw) === H;
+} catch(e){ return false; } }
 const PREVIEW_KEY = PREVIEW_KEY_HASH;   // kept as a name for the places that pass it on; it is a fingerprint, never the key
 
 /* EVERY YEAR AGAIN: the calendar comes back by itself each year on the same
@@ -3440,21 +3447,39 @@ const GIFT_CARDS = {
     window.history.replaceState(null, "", location.pathname + "?" + q.toString());
   } catch(e){ /* niets */ }
 })();
-const HOME_V2_LIVE = false;
+/* v237: rij "Acties" in de lijst klapt het blok met lopende acties open of dicht (enkel nieuwe startpagina) */
 (function(){
   try {
+    document.addEventListener("click", function(e){
+      const r = e.target && e.target.closest ? e.target.closest("#actionsRow") : null; if (!r) return;
+      document.documentElement.classList.toggle("acties-open");
+    });
+    const sync = function(){ const b = document.getElementById("actionsBlockWelcome"), r = document.getElementById("actionsRow"); if (!b || !r) return;
+      r.hidden = !(b.textContent || "").trim(); };
+    const init = function(){ sync(); const b = document.getElementById("actionsBlockWelcome"); if (b && window.MutationObserver) new MutationObserver(sync).observe(b, { childList:true, subtree:true, characterData:true }); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  } catch(e){}
+})();
+const HOME_V2_LIVE = false;
+(function(){
+  /* v238: de nieuwe startpagina is NOOIT meer blijvend op een toestel. Ze staat enkel aan zolang het adres zelf
+     #voorproef, #nieuw, ?voorproef=SLEUTEL of ?nieuw bevat. De gewone link (ook die op het startscherm) toont dus altijd de klassieke
+     startpagina, zonder gele balk. Een oude blijvende instelling uit v236/v237 wordt hier gewist. */
+  try {
+    try { localStorage.removeItem("bc_home_v2"); sessionStorage.removeItem("bc_home_pk"); } catch(e){}
     let on = HOME_V2_LIVE === true;
     if (!on){
-      let k = new URLSearchParams(location.search).get("voorproef") || "";
-      try { k = k || sessionStorage.getItem("bc_home_pk") || ""; } catch(e){}
-      if (k && previewMatch(k)){ on = true; try { sessionStorage.setItem("bc_home_pk", k); localStorage.setItem("bc_pp_key", k); } catch(e){} }
+      const hh = String(location.hash || "").toLowerCase(), qq = new URLSearchParams(location.search);
+      if (/^#(nieuw|voorproef)/.test(hh) || qq.has("nieuw")) on = true;
+      else { const k = qq.get("voorproef") || ""; if (k && previewMatch(k)) on = true; }
     }
     if (on){
       document.documentElement.classList.add("home-v2");
       const tag = function(){ const w = document.querySelector('section[data-step="welcome"]'); if (!w || w.querySelector(".home-v2-tag")) return;
+        if (HOME_V2_LIVE === true) return;
         const p = document.createElement("p"); p.className = "home-v2-tag";
-        p.textContent = HOME_V2_LIVE === true ? "" : "Nieuwe startpagina (voorproef): enkel jij ziet dit. Klanten zien nog de klassieke.";
-        if (p.textContent) w.insertBefore(p, w.firstChild); };
+        p.textContent = "Nieuwe startpagina (voorproef): enkel zichtbaar via deze speciale link. De gewone link toont de klassieke.";
+        w.insertBefore(p, w.firstChild); };
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tag); else tag();
     }
   } catch(e){ /* klassieke startpagina */ }
