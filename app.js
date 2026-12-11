@@ -5306,6 +5306,9 @@
           </div>
         </li>`; }).join("")}
       </ul>` : ""}` : "");
+    /* v238: de tellers staan ook onder de rij "Meer" van de nieuwe startpagina */
+    const ms = $("#moreStats");
+    if (ms) ms.innerHTML = hasHistory ? `<p class="returning-user__title">${t("welcome_back_title", state.lang)}</p><div class="returning-user__stats"><span>☕ ${Math.min(localData.stamps,10)}/10 ${t("stamps_label", state.lang)}</span><span>✨ ${localData.discoveredTreatments.filter(i => !BC_UNAVAILABLE.has(i)).length}/${totalTreatments} ${t("treatments_discovered_label", state.lang)}</span><span>🍵 ${localData.discoveredDrinks.length}/${totalDrinks} ${t("drinks_discovered_label", state.lang)}</span></div>` : "";
   }
 
   // Rendered in two places: on the result screen and on the stand-alone

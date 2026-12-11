@@ -101,6 +101,7 @@
   "download_button": "Télécharger l'image",
   "menu_cta": "Voir la carte et les tarifs",
   "home_actions_row": "✨ Offres",
+  "home_more_row": "➕ Plus",
   "home_g_offer": "Offre",
   "home_g_practical": "Pratique",
   "pricelist_button": "Voir les tarifs",

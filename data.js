@@ -1978,7 +1978,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v238 · 11/12/2026";
+const APP_VERSION = "v239 · 11/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -3481,6 +3481,21 @@ const HOME_V2_LIVE = false;
         p.textContent = "Nieuwe startpagina (voorproef): enkel zichtbaar via deze speciale link. De gewone link toont de klassieke.";
         w.insertBefore(p, w.firstChild); };
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tag); else tag();
+      /* v238: nieuwe rij "Meer" onder "Zo vind je me": daarachter staat alles wat de nieuwe pagina korter maakt (niets is verwijderd) */
+      const more = function(){
+        const w = document.querySelector('section[data-step="welcome"]'); if (!w || document.getElementById("moreRow")) return;
+        const row = document.createElement("button"); row.type = "button"; row.id = "moreRow"; row.className = "btn btn--outline btn--wide welcome-actionsrow";
+        row.setAttribute("data-i18n", "home_more_row"); row.textContent = "➕ Meer";
+        const panel = document.createElement("div"); panel.id = "moreBlock";
+        const stats = document.createElement("div"); stats.id = "moreStats"; panel.appendChild(stats);
+        const take = function(sel){ document.querySelectorAll(sel).forEach(function(n){ panel.appendChild(n); }); };
+        take('section[data-step="welcome"] > .step__lede'); take("#bookHub .book-hub__hint"); take("#bookHub .copy-name");
+        take("#seasonCard"); take("#reviewsCard"); take("#newsCard"); take("#newsletterCard");
+        const anchor = w.querySelector(".welcome-findme");
+        if (anchor && anchor.nextSibling) { w.insertBefore(row, anchor.nextSibling); w.insertBefore(panel, row.nextSibling); } else { w.appendChild(row); w.appendChild(panel); }
+        row.addEventListener("click", function(){ document.documentElement.classList.toggle("meer-open"); });
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", more); else more();
     }
   } catch(e){ /* klassieke startpagina */ }
 })();
