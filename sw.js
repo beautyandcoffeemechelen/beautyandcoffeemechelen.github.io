@@ -4,7 +4,7 @@
    users fall back to what was cached last, so the app keeps working.
    Requests to other sites (Google Fonts and the WordPress.com news feed)
    are left alone: they go straight to the network and are never cached here. */
-const CACHE_NAME = "beauty-coffee-v240";
+const CACHE_NAME = "beauty-coffee-v241";
 const ASSETS = [
   "./",
   "./index.html",

@@ -1978,7 +1978,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v240 · 12/12/2026";
+const APP_VERSION = "v241 · 12/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -3460,7 +3460,7 @@ const GIFT_CARDS = {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
   } catch(e){}
 })();
-const HOME_V2_LIVE = false;
+const HOME_V2_LIVE = true;
 (function(){
   /* v238: de nieuwe startpagina is NOOIT meer blijvend op een toestel. Ze staat enkel aan zolang het adres zelf
      #voorproef, #nieuw, ?voorproef=SLEUTEL of ?nieuw bevat. De gewone link (ook die op het startscherm) toont dus altijd de klassieke
