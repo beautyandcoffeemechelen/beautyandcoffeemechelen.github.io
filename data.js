@@ -1978,7 +1978,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v241 · 12/12/2026";
+const APP_VERSION = "v243 · 12/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -3460,6 +3460,114 @@ const GIFT_CARDS = {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
   } catch(e){}
 })();
+/* ===== v242: verjaardagskorting =====
+   Klant: paneel 'Verjaardagskorting' op de startpagina; enkel voornaam (optioneel), e-mail, dag + maand (GEEN jaartal) en toestemming.
+   De app stuurt niets zelf door: ze opent het mailprogramma met een kant-en-klaar bericht naar BOOKING_EMAIL; de klant verstuurt het zelf.
+   Een Google Apps Script in het zakelijke Gmail-account verwerkt die mails, bewaart de verjaardag in een eigen agenda en mailt op de dag zelf een code.
+   Code: BD-JJMMDD-VOLGNR-MAC (MAC = eerste 8 tekens van HMAC-SHA256(geheim, "BD1|JJMMDD|VOLGNR")). Geldig 21 dagen vanaf JJMMDD.
+   Het geheim staat NIET in de code: enkel in het script en op Sandra's gsm (#verjaardagssleutel=...). Controle + 'gebruikt' gebeurt in Klantcodes. */
+/* v243: verjaardagskorting staat eerst enkel in de voorproef (?voorproef=SLEUTEL); pas BDAY_LIVE = true na Sandra's goedkeuring */
+const BDAY_LIVE = false;
+const BDAY_MAIL = "beautyandcoffeemechelen@gmail.com", BDAY_DAYS = 21, BDAY_KEY = "bc_bday_secret_v1", BDAY_LEDGER = "bc_salon_rewards_v1";
+const BDAY_TXT = {
+  nl: { err_email:"Vul een geldig e-mailadres in.", err_date:"Kies een geldige dag en maand.", err_consent:"Vink de toestemming aan om je aan te melden.", opened:"Je e-mailapp is geopend. Verstuur het bericht zelf om je aan te melden." },
+  en: { err_email:"Enter a valid e-mail address.", err_date:"Choose a valid day and month.", err_consent:"Tick the consent box to sign up.", opened:"Your e-mail app has opened. Send the message yourself to sign up." },
+  fr: { err_email:"Saisissez une adresse e-mail valide.", err_date:"Choisissez un jour et un mois valides.", err_consent:"Cochez la case de consentement pour vous inscrire.", opened:"Votre application e-mail s'est ouverte. Envoyez le message vous-même pour vous inscrire." }
+};
+function bdLang(){ const l = String(document.documentElement.lang || "nl").slice(0, 2).toLowerCase(); return BDAY_TXT[l] ? l : "nl"; }
+function bdayMonths(){ const l = bdLang(); try { const f = new Intl.DateTimeFormat(l, { month:"long" }); return Array.from({ length:12 }, function(_, k){ return f.format(new Date(2024, k, 1)); }); } catch(e){ return ["1","2","3","4","5","6","7","8","9","10","11","12"]; } }
+function bdayFillMonths(){
+  const sel = document.getElementById("bdMonth"); if (!sel) return; const cur = sel.value; const m = bdayMonths();
+  sel.innerHTML = '<option value="" data-i18n="bd_month">Maand</option>' + m.map(function(n, k){ return '<option value="' + (k + 1) + '">' + n.charAt(0).toUpperCase() + n.slice(1) + '</option>'; }).join("");
+  sel.value = cur;
+}
+function bdayMailUrl(name, mail, d, m){
+  const pad = function(n){ return String(n).padStart(2, "0"); };
+  const body = "Aanmelding verjaardagskorting\n\nVoornaam: " + name + "\nE-mail: " + mail + "\nVerjaardag: " + pad(d) + "/" + pad(m) + "\nToestemming: ja\n\n(Verstuurd via de Beauty & Coffee-app. Laat dit bericht staan zoals het is.)";
+  return "mailto:" + BDAY_MAIL + "?subject=" + encodeURIComponent("Verjaardagskorting aanmelding") + "&body=" + encodeURIComponent(body);
+}
+function bdayPanel(){
+  const box = document.createElement("div"); box.className = "bday-card"; box.id = "bdayCard";
+  const days = Array.from({ length:31 }, function(_, k){ return '<option value="' + (k + 1) + '">' + (k + 1) + '</option>'; }).join("");
+  box.innerHTML =
+    '<p class="bday-card__intro" data-i18n="bd_intro">Jarig? Krijg 3 weken lang 10% korting op een behandeling of product naar keuze. Meld je aan en ik mail je op je verjaardag een persoonlijke code.</p>' +
+    '<form id="bdForm" class="bday-card__form" novalidate>' +
+    '<label class="pm-label" for="bdName" data-i18n="bd_name">Voornaam (optioneel)</label><input id="bdName" class="pm-input" type="text" maxlength="40" autocomplete="given-name">' +
+    '<label class="pm-label" for="bdEmail" data-i18n="bd_email">E-mailadres</label><input id="bdEmail" class="pm-input" type="email" maxlength="120" autocomplete="email" inputmode="email" required>' +
+    '<div class="bday-card__dm"><div><label class="pm-label" for="bdDay" data-i18n="bd_day">Dag</label><select id="bdDay" class="pm-input"><option value="" data-i18n="bd_day">Dag</option>' + days + '</select></div>' +
+    '<div><label class="pm-label" for="bdMonth" data-i18n="bd_month">Maand</label><select id="bdMonth" class="pm-input"></select></div></div>' +
+    '<label class="bday-card__consent"><input id="bdConsent" type="checkbox"> <span data-i18n="bd_consent">Ik geef toestemming dat Beauty &amp; Coffee mijn e-mailadres en mijn verjaardag (enkel dag en maand, geen jaartal) bewaart om me elk jaar een kortingscode te mailen. Ik kan dit altijd laten verwijderen met een mailtje.</span></label>' +
+    '<p class="bday-card__msg" id="bdMsg" role="status" aria-live="polite"></p>' +
+    '<button type="submit" class="btn btn--primary btn--wide" data-i18n="bd_submit">Aanmelden (opent je e-mail)</button></form>' +
+    '<p class="bday-card__note" data-i18n="bd_note">Je e-mailapp opent met een kant-en-klaar bericht: jij verstuurt het zelf. Je krijgt een bevestiging.</p>';
+  setTimeout(function(){
+    bdayFillMonths();
+    new MutationObserver(bdayFillMonths).observe(document.documentElement, { attributes:true, attributeFilter:["lang"] });
+    const f = document.getElementById("bdForm"); if (!f) return;
+    f.addEventListener("submit", function(e){
+      e.preventDefault(); const T = BDAY_TXT[bdLang()], msg = document.getElementById("bdMsg");
+      const name = (document.getElementById("bdName").value || "").replace(/[\r\n]+/g, " ").trim().slice(0, 40);
+      const mail = (document.getElementById("bdEmail").value || "").trim();
+      const d = parseInt(document.getElementById("bdDay").value, 10), m = parseInt(document.getElementById("bdMonth").value, 10);
+      const maxD = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+      if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(mail)){ msg.textContent = T.err_email; return; }
+      if (!(d >= 1) || !(m >= 1) || d > maxD){ msg.textContent = T.err_date; return; }
+      if (!document.getElementById("bdConsent").checked){ msg.textContent = T.err_consent; return; }
+      msg.textContent = T.opened;
+      window.location.href = bdayMailUrl(name, mail, d, m);
+    });
+  }, 0);
+  return box;
+}
+/* Sandra: geheime sleutel enkel op haar gsm (link uit het mailtje dat het script naar haarzelf stuurt) */
+(function(){
+  const take = function(){
+    try {
+      const m = String(location.hash || "").match(/^#verjaardagssleutel=([A-Za-z0-9]{24,64})$/); if (!m) return;
+      localStorage.setItem(BDAY_KEY, m[1]);
+      try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+      setTimeout(function(){ try { window.alert("Verjaardagssleutel staat nu op dit toestel."); } catch(e){} }, 50);
+    } catch(e){}
+  };
+  take(); window.addEventListener("hashchange", take);
+})();
+const BDAY_AL = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+async function bdayMac(secret, d6, serial){
+  const enc = new TextEncoder(), key = await crypto.subtle.importKey("raw", enc.encode(secret), { name:"HMAC", hash:"SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode("BD1|" + d6 + "|" + serial)));
+  let out = ""; for (let i = 0; i < 8; i++) out += BDAY_AL[sig[i] & 31]; return out;
+}
+async function bdayCheck(raw){
+  const c = String(raw || "").toUpperCase().replace(/\s+/g, ""), m = c.match(/^BD-(\d{6})-(\d{4})-([A-Z2-9]{8})$/); if (!m) return null;
+  let secret = ""; try { secret = localStorage.getItem(BDAY_KEY) || ""; } catch(e){}
+  if (!secret) return { state:"nokey", code:c };
+  if ((await bdayMac(secret, m[1], m[2])) !== m[3]) return { state:"bad", code:c };
+  const y = 2000 + parseInt(m[1].slice(0, 2), 10), mo = parseInt(m[1].slice(2, 4), 10) - 1, dd = parseInt(m[1].slice(4, 6), 10);
+  const from = new Date(y, mo, dd), until = new Date(y, mo, dd + BDAY_DAYS - 1), now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let led = {}; try { led = JSON.parse(localStorage.getItem(BDAY_LEDGER) || "{}") || {}; } catch(e){}
+  const key = "bd|" + m[1] + "|" + m[2], used = led[key] || "";
+  return { state: used ? "used" : (today < from ? "early" : (today > until ? "late" : "ok")), code:c, key:key, from:from, until:until, used:used };
+}
+document.addEventListener("click", async function(ev){
+  const t = ev.target && ev.target.closest ? ev.target.closest('[data-srm="check"], [data-bd="use"]') : null; if (!t) return;
+  const box = document.getElementById("salonRemote"); if (!box) return;
+  const fmt = function(d){ return d.toLocaleDateString("nl-BE", { day:"2-digit", month:"2-digit", year:"numeric" }); };
+  const esc2 = function(x){ return String(x).replace(/[&<>"']/g, function(ch){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]; }); };
+  if (t.dataset.bd === "use"){
+    ev.stopPropagation(); let led = {}; try { led = JSON.parse(localStorage.getItem(BDAY_LEDGER) || "{}") || {}; } catch(e){}
+    led[t.dataset.key] = new Date().toISOString(); try { localStorage.setItem(BDAY_LEDGER, JSON.stringify(led)); } catch(e){}
+    const o = box.querySelector("#srmResult"); if (o) o.innerHTML = "<p>✅ Verjaardagskorting gemarkeerd als gebruikt.</p>"; return;
+  }
+  const inp = box.querySelector("#srmCode"); if (!inp || !/^\s*BD-/i.test(inp.value)) return;
+  ev.stopPropagation(); const out = box.querySelector("#srmResult"), r = await bdayCheck(inp.value); if (!out) return;
+  if (!r){ out.innerHTML = "<p>❌ Code niet herkend. Een verjaardagscode ziet er zo uit: BD-261215-0001-ABCD2345.</p>"; return; }
+  if (r.state === "nokey"){ out.innerHTML = "<p>🔑 De verjaardagssleutel staat nog niet op dit toestel. Open de link uit het mailtje 'GEHEIM: verjaardagssleutel' op deze gsm.</p>"; return; }
+  if (r.state === "bad"){ out.innerHTML = "<p>❌ Deze code klopt niet (verkeerd overgenomen of niet van mij).</p>"; return; }
+  if (r.state === "used"){ out.innerHTML = "<p>⚠️ Al gebruikt op " + esc2(fmt(new Date(r.used))) + ".</p>"; return; }
+  if (r.state === "early"){ out.innerHTML = "<p>⏳ Deze code geldt pas vanaf " + esc2(fmt(r.from)) + ".</p>"; return; }
+  if (r.state === "late"){ out.innerHTML = "<p>⌛ Verlopen op " + esc2(fmt(r.until)) + ".</p>"; return; }
+  out.innerHTML = '<div class="gauge-detail"><p><b>🎂 Verjaardagskorting: 10%</b></p><p class="ingr-muted">Geldig van ' + esc2(fmt(r.from)) + " tot en met " + esc2(fmt(r.until)) + '. Werkt één keer.</p><div class="shop-actions"><button type="button" class="chip chip--sm" data-bd="use" data-key="' + esc2(r.key) + '">✓ Korting toegepast: markeer als gebruikt</button></div></div>';
+}, true);
 const HOME_V2_LIVE = true;
 (function(){
   /* v238: de nieuwe startpagina is NOOIT meer blijvend op een toestel. Ze staat enkel aan zolang het adres zelf
@@ -3505,13 +3613,17 @@ const HOME_V2_LIVE = true;
         const r = mk("Reviews", "home_row_reviews", "⭐ Reviews", 39, [g("#reviewsCard")]);
         const n = mk("Blog", "home_row_blog", "☕ Leestips & blog", 39, [g("#newsCard")]);
         const l = mk("News", "home_row_news", "💌 Nieuwsbrief", 39, [g("#newsletterCard")]);
+        let bdOn = BDAY_LIVE === true;
+        if (!bdOn){ try { const k = new URLSearchParams(location.search).get("voorproef") || ""; bdOn = !!k && previewMatch(k); } catch(e){ bdOn = false; } }
+        const bd = bdOn ? mk("Bday", "home_row_bday", "Verjaardagskorting", 39, [bdayPanel()]) : null;
+        if (bd && BDAY_LIVE !== true){ const tg = document.createElement("p"); tg.className = "home-v2-tag"; tg.style.order = "0"; tg.textContent = "Voorproef: verjaardagskorting is nog niet zichtbaar voor klanten."; bd.panel.insertBefore(tg, bd.panel.firstChild); }
         /* de rest (tellers, uitleg, kopieerblok) blijft bij elkaar in één benoemde rij */
         const infoNodes = []; const stats = document.createElement("div"); stats.id = "moreStats"; infoNodes.push(stats);
         const take = function(sel){ document.querySelectorAll(sel).forEach(function(x){ infoNodes.push(x); }); };
         take('section[data-step="welcome"] > .step__lede'); take("#bookHub .book-hub__hint"); take("#bookHub .copy-name");
         const i = mk("Info", "home_row_info", "Handig om te weten", 39, infoNodes);
         /* volgorde onder 'Zo vind je me': weetjes, reviews, blog, nieuwsbrief, info (rij vóór eigen paneel) */
-        [f, r, n, l, i].forEach(function(x, k){ x.row.style.order = String(39 + k * 2); x.panel.style.order = String(40 + k * 2); });
+        [f, r, n, l, bd, i].filter(Boolean).forEach(function(x, k){ x.row.style.order = String(39 + k * 2); x.panel.style.order = String(40 + k * 2); });
         /* een rij is enkel zichtbaar als haar kaart er is (de app zet die kaarten zelf op hidden of niet) */
         const sync = function(){
           [[f,"#seasonCard"],[r,"#reviewsCard"],[n,"#newsCard"]].forEach(function(p){ const c = g(p[1]); p[0].row.hidden = !c || c.hidden || !(c.textContent||"").trim(); });

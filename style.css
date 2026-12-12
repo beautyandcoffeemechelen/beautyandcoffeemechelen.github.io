@@ -1681,3 +1681,12 @@ html.home-v2 .home-extra-panel #moreStats{ display:flex; flex-direction:column; 
 html.home-v2 .home-extra-panel .returning-user__stats{ display:flex; }
 html.home-v2 body:not([data-step="welcome"]) .home-extra-row, html.home-v2 body:not([data-step="welcome"]) .home-extra-panel{ display:none !important; }
 html.home-v2 section[data-step="welcome"] > .welcome-search{ order:60; margin-top:14px; }
+
+/* ---- v242: verjaardagskorting ---- */
+.bday-card{ padding:14px; border:1px solid var(--gold,#b8975a); border-radius:14px; background:rgba(255,255,255,.55); }
+.bday-card__intro{ margin:0 0 6px; }
+.bday-card__dm{ display:grid; grid-template-columns:1fr 2fr; gap:10px; }
+.bday-card__consent{ display:flex; gap:8px; align-items:flex-start; margin:12px 0 4px; font-size:.85rem; line-height:1.35; }
+.bday-card__consent input{ margin-top:3px; flex:none; }
+.bday-card__msg{ min-height:1.2em; margin:6px 0; font-size:.9rem; font-weight:600; color:#7a3b00; }
+.bday-card__note{ margin:10px 0 0; font-size:.8rem; opacity:.8; }
