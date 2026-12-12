@@ -1978,7 +1978,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v239 · 11/12/2026";
+const APP_VERSION = "v240 · 12/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -3481,19 +3481,45 @@ const HOME_V2_LIVE = false;
         p.textContent = "Nieuwe startpagina (voorproef): enkel zichtbaar via deze speciale link. De gewone link toont de klassieke.";
         w.insertBefore(p, w.firstChild); };
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tag); else tag();
-      /* v238: nieuwe rij "Meer" onder "Zo vind je me": daarachter staat alles wat de nieuwe pagina korter maakt (niets is verwijderd) */
+      /* v240: geen verzamelrij "Meer" meer: elk onderdeel heeft een eigen, benoemde rij (Weetjes, Reviews, Leestips & blog, Nieuwsbrief,
+         Handig om te weten). Eén rij tegelijk open. Een rij verbergt zich als haar kaart leeg/verborgen is. Niets is verwijderd. */
       const more = function(){
-        const w = document.querySelector('section[data-step="welcome"]'); if (!w || document.getElementById("moreRow")) return;
-        const row = document.createElement("button"); row.type = "button"; row.id = "moreRow"; row.className = "btn btn--outline btn--wide welcome-actionsrow";
-        row.setAttribute("data-i18n", "home_more_row"); row.textContent = "➕ Meer";
-        const panel = document.createElement("div"); panel.id = "moreBlock";
-        const stats = document.createElement("div"); stats.id = "moreStats"; panel.appendChild(stats);
-        const take = function(sel){ document.querySelectorAll(sel).forEach(function(n){ panel.appendChild(n); }); };
+        const w = document.querySelector('section[data-step="welcome"]'); if (!w || document.getElementById("rowFacts")) return;
+        const mk = function(id, key, label, order, nodes){
+          const row = document.createElement("button"); row.type = "button"; row.id = "row" + id; row.className = "btn btn--outline btn--wide welcome-actionsrow home-extra-row";
+          row.setAttribute("data-i18n", key); row.textContent = label; row.setAttribute("aria-expanded", "false"); row.style.order = String(order);
+          const panel = document.createElement("div"); panel.id = "panel" + id; panel.className = "home-extra-panel"; panel.style.order = String(order);
+          panel.setAttribute("role", "region");
+          nodes.forEach(function(n){ if (n) panel.appendChild(n); });
+          w.appendChild(row); w.appendChild(panel);
+          row.addEventListener("click", function(){
+            const was = row.classList.contains("is-open");
+            w.querySelectorAll(".home-extra-row.is-open").forEach(function(r){ r.classList.remove("is-open"); r.setAttribute("aria-expanded","false"); });
+            w.querySelectorAll(".home-extra-panel.is-open").forEach(function(x){ x.classList.remove("is-open"); });
+            if (!was){ row.classList.add("is-open"); row.setAttribute("aria-expanded","true"); panel.classList.add("is-open"); }
+          });
+          return { row:row, panel:panel };
+        };
+        const g = function(sel){ return document.querySelector(sel); };
+        const f = mk("Facts", "home_row_facts", "💡 Weetjes", 39, [g("#seasonCard")]);
+        const r = mk("Reviews", "home_row_reviews", "⭐ Reviews", 39, [g("#reviewsCard")]);
+        const n = mk("Blog", "home_row_blog", "☕ Leestips & blog", 39, [g("#newsCard")]);
+        const l = mk("News", "home_row_news", "💌 Nieuwsbrief", 39, [g("#newsletterCard")]);
+        /* de rest (tellers, uitleg, kopieerblok) blijft bij elkaar in één benoemde rij */
+        const infoNodes = []; const stats = document.createElement("div"); stats.id = "moreStats"; infoNodes.push(stats);
+        const take = function(sel){ document.querySelectorAll(sel).forEach(function(x){ infoNodes.push(x); }); };
         take('section[data-step="welcome"] > .step__lede'); take("#bookHub .book-hub__hint"); take("#bookHub .copy-name");
-        take("#seasonCard"); take("#reviewsCard"); take("#newsCard"); take("#newsletterCard");
-        const anchor = w.querySelector(".welcome-findme");
-        if (anchor && anchor.nextSibling) { w.insertBefore(row, anchor.nextSibling); w.insertBefore(panel, row.nextSibling); } else { w.appendChild(row); w.appendChild(panel); }
-        row.addEventListener("click", function(){ document.documentElement.classList.toggle("meer-open"); });
+        const i = mk("Info", "home_row_info", "Handig om te weten", 39, infoNodes);
+        /* volgorde onder 'Zo vind je me': weetjes, reviews, blog, nieuwsbrief, info (rij vóór eigen paneel) */
+        [f, r, n, l, i].forEach(function(x, k){ x.row.style.order = String(39 + k * 2); x.panel.style.order = String(40 + k * 2); });
+        /* een rij is enkel zichtbaar als haar kaart er is (de app zet die kaarten zelf op hidden of niet) */
+        const sync = function(){
+          [[f,"#seasonCard"],[r,"#reviewsCard"],[n,"#newsCard"]].forEach(function(p){ const c = g(p[1]); p[0].row.hidden = !c || c.hidden || !(c.textContent||"").trim(); });
+          const stT = (g("#moreStats")||{}).textContent || "";
+          i.row.hidden = !(stT.trim() || i.panel.querySelector(".step__lede, .book-hub__hint, .copy-name:not([hidden])"));
+        };
+        sync(); if (window.MutationObserver){ const mo = new MutationObserver(sync);
+          ["#seasonCard","#reviewsCard","#newsCard","#moreStats"].forEach(function(sel){ const c = g(sel); if (c) mo.observe(c, { attributes:true, attributeFilter:["hidden"], childList:true, subtree:true, characterData:true }); }); }
       };
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", more); else more();
     }

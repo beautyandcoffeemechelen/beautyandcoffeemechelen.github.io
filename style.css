@@ -1665,3 +1665,19 @@ html.home-v2 #moreBlock #moreStats{ display:flex; flex-direction:column; gap:4px
 html.home-v2 #moreBlock .returning-user__stats{ display:flex; }
 html.home-v2 section[data-step="welcome"] > .welcome-houserules{ order:62; }
 html.home-v2 #returningUserBlock:not(:has(button, a, .fav-list, .review-prompt)){ display:none; }
+
+/* ---- v240: aparte, benoemde rijen i.p.v. één rij "Meer" (enkel html.home-v2) ---- */
+html.home-v2 .home-extra-row:not([hidden]){ display:flex; }
+html.home-v2 .home-extra-row[hidden]{ display:none; }
+html.home-v2 .home-extra-row::after{ content:"›"; font-size:20px; line-height:1; color:var(--gold); transition:transform .2s; }
+html.home-v2 .home-extra-row.is-open::after{ transform:rotate(90deg); }
+html.home-v2 .home-extra-panel{ display:none; margin:8px 0 14px; }
+html.home-v2 .home-extra-panel.is-open{ display:block; }
+html.home-v2 .home-extra-panel > *{ margin-top:10px; }
+html.home-v2 .home-extra-panel #seasonCard, html.home-v2 .home-extra-panel #reviewsCard, html.home-v2 .home-extra-panel #newsCard, html.home-v2 .home-extra-panel #newsletterCard{ margin-top:0; }
+html.home-v2 .home-extra-panel .reviews-card__title, html.home-v2 .home-extra-panel .news-card__title, html.home-v2 .home-extra-panel .newsletter-card__title{ display:none; }
+html.home-v2 .home-extra-panel #moreStats:empty{ display:none; }
+html.home-v2 .home-extra-panel #moreStats{ display:flex; flex-direction:column; gap:4px; font-size:.95rem; }
+html.home-v2 .home-extra-panel .returning-user__stats{ display:flex; }
+html.home-v2 body:not([data-step="welcome"]) .home-extra-row, html.home-v2 body:not([data-step="welcome"]) .home-extra-panel{ display:none !important; }
+html.home-v2 section[data-step="welcome"] > .welcome-search{ order:60; margin-top:14px; }
