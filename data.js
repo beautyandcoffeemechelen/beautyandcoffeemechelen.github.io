@@ -1978,7 +1978,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v243 · 12/12/2026";
+const APP_VERSION = "v246 · 15/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -2417,6 +2417,31 @@ const STAMP_REWARD = {
    Fields per item: n = name, d = short description (optional),
    time, price, note (optional). Everything is bilingual (nl/en).
    ============================================================ */
+/* v246: nieuwe omschrijving afslankingsmassage (Sandra: diepwerkend, collageen, enkel samen met sport en dieet). Eerst enkel in de voorproef:
+   zet SLIM_TXT_LIVE op true na haar goedkeuring. De Franse tekst staat in lang-fr.js en volgt dezelfde schakelaar. */
+const SLIM_TXT_LIVE = false;
+function slimPreview(){
+  try {
+    if (SLIM_TXT_LIVE === true) return true;
+    const q = new URLSearchParams(location.search).get("voorproef") || "";
+    if (q) return previewMatch(q);
+    if (/^#voorproef/i.test(String(location.hash || ""))){
+      const m = String(location.hash).match(/^#voorproef=(.*)$/i); let k = m ? m[1] : ""; try { k = decodeURIComponent(k); } catch(e){}
+      if (!k){ try { k = localStorage.getItem("bc_pp_key") || ""; } catch(e){} }
+      return !!k && previewMatch(k);
+    }
+  } catch(e){}
+  return false;
+}
+function slimTxt(){
+  return slimPreview()
+    ? { nl:"Diepwerkende massage die huid en bindweefsel stimuleert, als ondersteuning bij gewichtsverlies. Werkt enkel in combinatie met sport en een dieet (ook voor mannen).",
+        en:"Deep-working massage that stimulates the skin and connective tissue, to support weight loss. Only works in combination with exercise and a diet (men welcome too).",
+        fr:"Massage en profondeur qui stimule la peau et les tissus conjonctifs, en soutien d'une perte de poids. Efficace uniquement associé à une activité physique et à un régime (hommes bienvenus aussi)." }
+    : { nl:"Stimulerende massage, aanvullend bij gezonde voeding en beweging (ook voor mannen).",
+        en:"Stimulating massage, complementary to healthy eating and exercise (men welcome too).",
+        fr:"Massage stimulant, complémentaire à une alimentation saine et à l'activité physique (hommes bienvenus aussi)." };
+}
 function PI(nl, en, time, price, dnl, den, nnl, nen){
   return { n:{nl, en}, d: dnl ? {nl:dnl, en:den} : null, time, price, note: nnl ? {nl:nnl, en:nen} : null };
 }
@@ -2686,7 +2711,7 @@ const PRICE_LIST = [
     PI("Zweedse rug-nek-schouder massage","Swedish back-neck-shoulder massage","30′","€40","Bij stress en verkrampte spieren.","For stress and tense muscles."),
     PI("Zweedse benen-voeten massage","Swedish legs-feet massage","30′","€40","Bij vermoeide benen.","For tired legs."),
     PI("Hot Stone Massage","Hot Stone Massage","90′","€90","Diepe relaxatie met warme stenen.","Deep relaxation with warm stones."),
-    PI("Afslankingsmassage","Slimming massage","60′","€55","Stimulerende massage, aanvullend bij gezonde voeding en beweging (ook voor mannen).","Stimulating massage, complementary to healthy eating and exercise (men welcome too)."),
+    PI("Afslankingsmassage","Slimming massage","60′","€55",slimTxt().nl,slimTxt().en),
     PI("Zuiverende rugbehandeling","Purifying back treatment","60′","€70","Dieptereiniging, pakking en anti-stressmassage.","Deep cleansing, wrap and anti-stress massage."),
     PI("Harmoniserende verzorging rug","Harmonising back care","30′","€35","Peeling en massage voor een zachte, gladde huid.","Peeling and massage for soft, smooth skin."),
     PI("Harmoniserende verzorging full body","Harmonising full body care","70′","€70","Peeling en massage voor een zachte, gladde huid.","Peeling and massage for soft, smooth skin."),
@@ -3435,17 +3460,23 @@ const GIFT_CARDS = {
 /* v234: #voorproef werkt weer. #voorproef=SLEUTEL, of enkel #voorproef (dan gebruikt de app de sleutel die dit toestel
    al kent; de allereerste keer vraagt ze hem eenmalig). Een foute sleutel doet niets. De sleutel blijft enkel op dit toestel. */
 (function(){
-  try {
-    const m = String(location.hash || "").match(/^#voorproef(?:=(.*))?$/i); if (!m) return;
-    let k = (m[1] || "").trim(); try { k = decodeURIComponent(k); } catch(e){}
-    if (!k){ try { k = localStorage.getItem("bc_pp_key") || sessionStorage.getItem("bc_pop_pk") || ""; } catch(e){} }
-    if (!k) k = String(window.prompt("Voorproefsleutel:") || "").trim();
-    if (!k) return;
-    if (!previewMatch(k)){ try { window.alert("Deze voorproefsleutel klopt niet met deze versie van de app. Open diagnose.html om hem te testen."); } catch(e){} return; }
-    try { localStorage.setItem("bc_pp_key", k); } catch(e){}
-    const q = new URLSearchParams(location.search); q.set("voorproef", k);
-    window.history.replaceState(null, "", location.pathname + "?" + q.toString());
-  } catch(e){ /* niets */ }
+  /* v244: werkt ook als je #voorproef achter een al geopende pagina zet (hashchange): de app herlaadt dan zelf met je sleutel */
+  const run = function(){
+    try {
+      const m = String(location.hash || "").match(/^#voorproef(?:=(.*))?$/i); if (!m) return false;
+      let k = (m[1] || "").trim(); try { k = decodeURIComponent(k); } catch(e){}
+      if (!k){ try { k = localStorage.getItem("bc_pp_key") || sessionStorage.getItem("bc_pop_pk") || ""; } catch(e){} }
+      if (!k) k = String(window.prompt("Voorproefsleutel:") || "").trim();
+      if (!k) return false;
+      if (!previewMatch(k)){ try { window.alert("Deze voorproefsleutel klopt niet met deze versie van de app. Open diagnose.html om hem te testen."); } catch(e){} return false; }
+      try { localStorage.setItem("bc_pp_key", k); } catch(e){}
+      const q = new URLSearchParams(location.search); q.set("voorproef", k);
+      window.history.replaceState(null, "", location.pathname + "?" + q.toString());
+      return true;
+    } catch(e){ return false; }
+  };
+  run();
+  window.addEventListener("hashchange", function(){ if (/^#voorproef/i.test(String(location.hash || "")) && run()) location.reload(); });
 })();
 /* v237: rij "Acties" in de lijst klapt het blok met lopende acties open of dicht (enkel nieuwe startpagina) */
 (function(){
@@ -3464,15 +3495,15 @@ const GIFT_CARDS = {
    Klant: paneel 'Verjaardagskorting' op de startpagina; enkel voornaam (optioneel), e-mail, dag + maand (GEEN jaartal) en toestemming.
    De app stuurt niets zelf door: ze opent het mailprogramma met een kant-en-klaar bericht naar BOOKING_EMAIL; de klant verstuurt het zelf.
    Een Google Apps Script in het zakelijke Gmail-account verwerkt die mails, bewaart de verjaardag in een eigen agenda en mailt op de dag zelf een code.
-   Code: BD-JJMMDD-VOLGNR-MAC (MAC = eerste 8 tekens van HMAC-SHA256(geheim, "BD1|JJMMDD|VOLGNR")). Geldig 21 dagen vanaf JJMMDD.
+   Code: BD-JJMMDD-VOLGNR-II-MAC (II = initialen van de klant, MAC = 8 tekens van HMAC-SHA256(geheim, "BD2|JJMMDD|VOLGNR|II")). Geldig 21 dagen vanaf JJMMDD.
    Het geheim staat NIET in de code: enkel in het script en op Sandra's gsm (#verjaardagssleutel=...). Controle + 'gebruikt' gebeurt in Klantcodes. */
 /* v243: verjaardagskorting staat eerst enkel in de voorproef (?voorproef=SLEUTEL); pas BDAY_LIVE = true na Sandra's goedkeuring */
 const BDAY_LIVE = false;
 const BDAY_MAIL = "beautyandcoffeemechelen@gmail.com", BDAY_DAYS = 21, BDAY_KEY = "bc_bday_secret_v1", BDAY_LEDGER = "bc_salon_rewards_v1";
 const BDAY_TXT = {
-  nl: { err_email:"Vul een geldig e-mailadres in.", err_date:"Kies een geldige dag en maand.", err_consent:"Vink de toestemming aan om je aan te melden.", opened:"Je e-mailapp is geopend. Verstuur het bericht zelf om je aan te melden." },
-  en: { err_email:"Enter a valid e-mail address.", err_date:"Choose a valid day and month.", err_consent:"Tick the consent box to sign up.", opened:"Your e-mail app has opened. Send the message yourself to sign up." },
-  fr: { err_email:"Saisissez une adresse e-mail valide.", err_date:"Choisissez un jour et un mois valides.", err_consent:"Cochez la case de consentement pour vous inscrire.", opened:"Votre application e-mail s'est ouverte. Envoyez le message vous-même pour vous inscrire." }
+  nl: { err_name:"Vul je voor- en achternaam in.", err_email:"Vul een geldig e-mailadres in.", err_date:"Kies een geldige dag en maand.", err_consent:"Vink de toestemming aan om je aan te melden.", opened:"Je e-mailapp is geopend. Verstuur het bericht zelf om je aan te melden." },
+  en: { err_name:"Enter your first and last name.", err_email:"Enter a valid e-mail address.", err_date:"Choose a valid day and month.", err_consent:"Tick the consent box to sign up.", opened:"Your e-mail app has opened. Send the message yourself to sign up." },
+  fr: { err_name:"Saisissez votre prénom et votre nom.", err_email:"Saisissez une adresse e-mail valide.", err_date:"Choisissez un jour et un mois valides.", err_consent:"Cochez la case de consentement pour vous inscrire.", opened:"Votre application e-mail s'est ouverte. Envoyez le message vous-même pour vous inscrire." }
 };
 function bdLang(){ const l = String(document.documentElement.lang || "nl").slice(0, 2).toLowerCase(); return BDAY_TXT[l] ? l : "nl"; }
 function bdayMonths(){ const l = bdLang(); try { const f = new Intl.DateTimeFormat(l, { month:"long" }); return Array.from({ length:12 }, function(_, k){ return f.format(new Date(2024, k, 1)); }); } catch(e){ return ["1","2","3","4","5","6","7","8","9","10","11","12"]; } }
@@ -3483,7 +3514,7 @@ function bdayFillMonths(){
 }
 function bdayMailUrl(name, mail, d, m){
   const pad = function(n){ return String(n).padStart(2, "0"); };
-  const body = "Aanmelding verjaardagskorting\n\nVoornaam: " + name + "\nE-mail: " + mail + "\nVerjaardag: " + pad(d) + "/" + pad(m) + "\nToestemming: ja\n\n(Verstuurd via de Beauty & Coffee-app. Laat dit bericht staan zoals het is.)";
+  const body = "Aanmelding verjaardagskorting\n\nNaam: " + name + "\nE-mail: " + mail + "\nVerjaardag: " + pad(d) + "/" + pad(m) + "\nToestemming: ja\n\n(Verstuurd via de Beauty & Coffee-app. Laat dit bericht staan zoals het is.)";
   return "mailto:" + BDAY_MAIL + "?subject=" + encodeURIComponent("Verjaardagskorting aanmelding") + "&body=" + encodeURIComponent(body);
 }
 function bdayPanel(){
@@ -3492,7 +3523,7 @@ function bdayPanel(){
   box.innerHTML =
     '<p class="bday-card__intro" data-i18n="bd_intro">Jarig? Krijg 3 weken lang 10% korting op een behandeling of product naar keuze. Meld je aan en ik mail je op je verjaardag een persoonlijke code.</p>' +
     '<form id="bdForm" class="bday-card__form" novalidate>' +
-    '<label class="pm-label" for="bdName" data-i18n="bd_name">Voornaam (optioneel)</label><input id="bdName" class="pm-input" type="text" maxlength="40" autocomplete="given-name">' +
+    '<label class="pm-label" for="bdName" data-i18n="bd_name">Voor- en achternaam</label><input id="bdName" class="pm-input" type="text" maxlength="60" autocomplete="name" required>' +
     '<label class="pm-label" for="bdEmail" data-i18n="bd_email">E-mailadres</label><input id="bdEmail" class="pm-input" type="email" maxlength="120" autocomplete="email" inputmode="email" required>' +
     '<div class="bday-card__dm"><div><label class="pm-label" for="bdDay" data-i18n="bd_day">Dag</label><select id="bdDay" class="pm-input"><option value="" data-i18n="bd_day">Dag</option>' + days + '</select></div>' +
     '<div><label class="pm-label" for="bdMonth" data-i18n="bd_month">Maand</label><select id="bdMonth" class="pm-input"></select></div></div>' +
@@ -3506,10 +3537,11 @@ function bdayPanel(){
     const f = document.getElementById("bdForm"); if (!f) return;
     f.addEventListener("submit", function(e){
       e.preventDefault(); const T = BDAY_TXT[bdLang()], msg = document.getElementById("bdMsg");
-      const name = (document.getElementById("bdName").value || "").replace(/[\r\n]+/g, " ").trim().slice(0, 40);
+      const name = (document.getElementById("bdName").value || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
       const mail = (document.getElementById("bdEmail").value || "").trim();
       const d = parseInt(document.getElementById("bdDay").value, 10), m = parseInt(document.getElementById("bdMonth").value, 10);
       const maxD = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+      if (name.split(" ").filter(Boolean).length < 2 || name.length < 5){ msg.textContent = T.err_name; return; }
       if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(mail)){ msg.textContent = T.err_email; return; }
       if (!(d >= 1) || !(m >= 1) || d > maxD){ msg.textContent = T.err_date; return; }
       if (!document.getElementById("bdConsent").checked){ msg.textContent = T.err_consent; return; }
@@ -3532,21 +3564,26 @@ function bdayPanel(){
   take(); window.addEventListener("hashchange", take);
 })();
 const BDAY_AL = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-async function bdayMac(secret, d6, serial){
+/* initialen uit de volledige naam (eerste letter van de eerste en de laatste naam, zonder accenten); één naam -> letter + X; niets -> XX */
+function bdayInitials(name){
+  const t = String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z \-']/g, " ").split(/[\s\-']+/).filter(Boolean);
+  if (!t.length) return "XX"; return t[0].charAt(0).toUpperCase() + (t.length > 1 ? t[t.length - 1].charAt(0).toUpperCase() : "X");
+}
+async function bdayMac(secret, d6, serial, ini){
   const enc = new TextEncoder(), key = await crypto.subtle.importKey("raw", enc.encode(secret), { name:"HMAC", hash:"SHA-256" }, false, ["sign"]);
-  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode("BD1|" + d6 + "|" + serial)));
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode("BD2|" + d6 + "|" + serial + "|" + ini)));
   let out = ""; for (let i = 0; i < 8; i++) out += BDAY_AL[sig[i] & 31]; return out;
 }
 async function bdayCheck(raw){
-  const c = String(raw || "").toUpperCase().replace(/\s+/g, ""), m = c.match(/^BD-(\d{6})-(\d{4})-([A-Z2-9]{8})$/); if (!m) return null;
+  const c = String(raw || "").toUpperCase().replace(/\s+/g, ""), m = c.match(/^BD-(\d{6})-(\d{4})-([A-Z]{2})-([A-Z2-9]{8})$/); if (!m) return null;
   let secret = ""; try { secret = localStorage.getItem(BDAY_KEY) || ""; } catch(e){}
   if (!secret) return { state:"nokey", code:c };
-  if ((await bdayMac(secret, m[1], m[2])) !== m[3]) return { state:"bad", code:c };
+  if ((await bdayMac(secret, m[1], m[2], m[3])) !== m[4]) return { state:"bad", code:c };
   const y = 2000 + parseInt(m[1].slice(0, 2), 10), mo = parseInt(m[1].slice(2, 4), 10) - 1, dd = parseInt(m[1].slice(4, 6), 10);
   const from = new Date(y, mo, dd), until = new Date(y, mo, dd + BDAY_DAYS - 1), now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   let led = {}; try { led = JSON.parse(localStorage.getItem(BDAY_LEDGER) || "{}") || {}; } catch(e){}
   const key = "bd|" + m[1] + "|" + m[2], used = led[key] || "";
-  return { state: used ? "used" : (today < from ? "early" : (today > until ? "late" : "ok")), code:c, key:key, from:from, until:until, used:used };
+  return { ini:m[3], state: used ? "used" : (today < from ? "early" : (today > until ? "late" : "ok")), code:c, key:key, from:from, until:until, used:used };
 }
 document.addEventListener("click", async function(ev){
   const t = ev.target && ev.target.closest ? ev.target.closest('[data-srm="check"], [data-bd="use"]') : null; if (!t) return;
@@ -3560,13 +3597,13 @@ document.addEventListener("click", async function(ev){
   }
   const inp = box.querySelector("#srmCode"); if (!inp || !/^\s*BD-/i.test(inp.value)) return;
   ev.stopPropagation(); const out = box.querySelector("#srmResult"), r = await bdayCheck(inp.value); if (!out) return;
-  if (!r){ out.innerHTML = "<p>❌ Code niet herkend. Een verjaardagscode ziet er zo uit: BD-261215-0001-ABCD2345.</p>"; return; }
+  if (!r){ out.innerHTML = "<p>❌ Code niet herkend. Een verjaardagscode ziet er zo uit: BD-261215-0001-ST-ABCD2345.</p>"; return; }
   if (r.state === "nokey"){ out.innerHTML = "<p>🔑 De verjaardagssleutel staat nog niet op dit toestel. Open de link uit het mailtje 'GEHEIM: verjaardagssleutel' op deze gsm.</p>"; return; }
   if (r.state === "bad"){ out.innerHTML = "<p>❌ Deze code klopt niet (verkeerd overgenomen of niet van mij).</p>"; return; }
   if (r.state === "used"){ out.innerHTML = "<p>⚠️ Al gebruikt op " + esc2(fmt(new Date(r.used))) + ".</p>"; return; }
   if (r.state === "early"){ out.innerHTML = "<p>⏳ Deze code geldt pas vanaf " + esc2(fmt(r.from)) + ".</p>"; return; }
   if (r.state === "late"){ out.innerHTML = "<p>⌛ Verlopen op " + esc2(fmt(r.until)) + ".</p>"; return; }
-  out.innerHTML = '<div class="gauge-detail"><p><b>🎂 Verjaardagskorting: 10%</b></p><p class="ingr-muted">Geldig van ' + esc2(fmt(r.from)) + " tot en met " + esc2(fmt(r.until)) + '. Werkt één keer.</p><div class="shop-actions"><button type="button" class="chip chip--sm" data-bd="use" data-key="' + esc2(r.key) + '">✓ Korting toegepast: markeer als gebruikt</button></div></div>';
+  out.innerHTML = '<div class="gauge-detail"><p><b>🎂 Verjaardagskorting: 10%</b></p><p>Initialen op de code: <b>' + esc2(r.ini) + '</b>. Vraag naar de naam en controleer ze.</p><p class="ingr-muted">Geldig van ' + esc2(fmt(r.from)) + " tot en met " + esc2(fmt(r.until)) + '. Werkt één keer.</p><div class="shop-actions"><button type="button" class="chip chip--sm" data-bd="use" data-key="' + esc2(r.key) + '">✓ Korting toegepast: markeer als gebruikt</button></div></div>';
 }, true);
 const HOME_V2_LIVE = true;
 (function(){

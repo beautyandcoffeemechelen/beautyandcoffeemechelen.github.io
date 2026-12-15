@@ -109,11 +109,11 @@
   "home_row_info": "Bon à savoir",
   "home_row_bday": "Réduction anniversaire",
   "bd_intro": "C'est votre anniversaire ? Profitez de 10 % de réduction pendant 3 semaines sur un soin ou un produit de votre choix. Inscrivez-vous et je vous envoie un code personnel le jour J.",
-  "bd_name": "Prénom (facultatif)",
+  "bd_name": "Prénom et nom",
   "bd_email": "Adresse e-mail",
   "bd_day": "Jour",
   "bd_month": "Mois",
-  "bd_consent": "J'accepte que Beauty & Coffee conserve mon adresse e-mail et ma date d'anniversaire (jour et mois uniquement, sans l'année) pour m'envoyer chaque année un code de réduction. Je peux la faire supprimer à tout moment par e-mail.",
+  "bd_consent": "J'accepte que Beauty & Coffee conserve mon nom, mon adresse e-mail et ma date d'anniversaire (jour et mois uniquement, sans l'année) pour m'envoyer chaque année un code de réduction. Je peux la faire supprimer à tout moment par e-mail.",
   "bd_submit": "S'inscrire (ouvre votre e-mail)",
   "bd_note": "Votre application e-mail s'ouvre avec un message prêt à envoyer : vous l'envoyez vous-même. Vous recevrez une confirmation.",
   "home_g_offer": "Offre",
@@ -1948,7 +1948,7 @@
     [
      "Afslankingsmassage",
      "Massage minceur",
-     "Massage stimulant, complémentaire à une alimentation saine et à l'activité physique (hommes bienvenus aussi).",
+     (typeof slimTxt === "function" ? slimTxt().fr : "Massage stimulant, complémentaire à une alimentation saine et à l'activité physique (hommes bienvenus aussi)."),
      null
     ],
     [
