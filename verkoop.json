@@ -1,6 +1,6 @@
 {
  "v": 1,
- "u": "2026-12-09T17:00:40.642Z",
+ "u": "2026-12-17T12:15:37.270Z",
  "cats": [
   "verzorging",
   "zepen",
@@ -709,7 +709,7 @@
    "photos": [],
    "status": "beschikbaar",
    "price": 5,
-   "qty": 1,
+   "qty": 10,
    "photo": "assets/verkoop/paleale-zeep-mvl76qov.jpg"
   },
   {
