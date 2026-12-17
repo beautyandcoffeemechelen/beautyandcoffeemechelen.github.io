@@ -1978,7 +1978,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v246 · 15/12/2026";
+const APP_VERSION = "v249 · 16/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -3605,6 +3605,99 @@ document.addEventListener("click", async function(ev){
   if (r.state === "late"){ out.innerHTML = "<p>⌛ Verlopen op " + esc2(fmt(r.until)) + ".</p>"; return; }
   out.innerHTML = '<div class="gauge-detail"><p><b>🎂 Verjaardagskorting: 10%</b></p><p>Initialen op de code: <b>' + esc2(r.ini) + '</b>. Vraag naar de naam en controleer ze.</p><p class="ingr-muted">Geldig van ' + esc2(fmt(r.from)) + " tot en met " + esc2(fmt(r.until)) + '. Werkt één keer.</p><div class="shop-actions"><button type="button" class="chip chip--sm" data-bd="use" data-key="' + esc2(r.key) + '">✓ Korting toegepast: markeer als gebruikt</button></div></div>';
 }, true);
+/* v248: verjaardagscode SCANNEN. Klant: de link in het mailtje (#bd=CODE) toont een grote QR met de code (lokaal getekend, geen externe dienst).
+   Sandra: in Klantcodes de knop 'Scan code' (camera) vult het veld en start meteen de controle. Beide enkel in de voorproef zolang BDAY_LIVE false is. */
+const BDX_RE = /BD-\d{6}-\d{4}-[A-Z]{2}-[A-Z2-9]{8}/;
+function bdxAllowed(){
+  if (BDAY_LIVE === true) return true;
+  try { const q = new URLSearchParams(location.search).get("voorproef") || ""; if (q && previewMatch(q)) return true; } catch(e){}
+  try { const k = localStorage.getItem("bc_pp_key") || ""; if (k && previewMatch(k)) return true; } catch(e){}
+  return false;
+}
+function bdxLoad(src, ready){
+  return new Promise(function(res){
+    if (ready()) return res(true);
+    const s = document.createElement("script"); s.src = src; s.async = true;
+    s.onload = function(){ res(ready()); }; s.onerror = function(){ res(false); }; document.head.appendChild(s);
+  });
+}
+function bdxDraw(canvas, text){
+  const C = window.BCQRCode; if (!canvas || !C) return;
+  const qr = new C.QRCode(-1, C.ECL.M); qr.addData(text); qr.make();
+  const n = qr.getModuleCount(), quiet = 4, size = canvas.width, cell = Math.floor(size / (n + quiet * 2)), off = Math.floor((size - cell * n) / 2), ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, size, size); ctx.fillStyle = "#000000";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect(off + c * cell, off + r * cell, cell, cell);
+}
+function bdxClean(s){ return String(s || "").toUpperCase().replace(/\s+/g, ""); }
+async function bdxShowQr(code){
+  const old = document.getElementById("bdxQr"); if (old) old.remove();
+  const ov = document.createElement("div"); ov.id = "bdxQr"; ov.className = "bdx-ov";
+  ov.innerHTML = '<div class="bdx-card"><h3>🎂 Jouw verjaardagskorting: 10%</h3><canvas id="bdxCanvas" width="320" height="320" aria-label="QR-code"></canvas>' +
+    '<p class="bdx-code"></p><p>Toon deze code aan de kassa in de salon. Ze wordt gescand en werkt één keer.</p><button type="button" class="btn btn--primary btn--sm" data-bdx="close">Sluiten</button></div>';
+  ov.querySelector(".bdx-code").textContent = code; document.body.appendChild(ov);
+  const ok = await bdxLoad("assets/lib/qr-encoder.js", function(){ return !!window.BCQRCode; });
+  if (ok) bdxDraw(ov.querySelector("#bdxCanvas"), code); else ov.querySelector("#bdxCanvas").style.display = "none";
+}
+(function(){
+  const run = function(){
+    try {
+      const m = String(location.hash || "").match(/^#bd=(.+)$/i); if (!m) return;
+      const code = bdxClean(decodeURIComponent(m[1])); if (!BDX_RE.test(code) || !bdxAllowed()) return;
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ bdxShowQr(code); }); else bdxShowQr(code);
+    } catch(e){}
+  };
+  run(); window.addEventListener("hashchange", run);
+})();
+const bdxScan = { stream:null, timer:null, busy:false, det:null };
+function bdxStop(){
+  clearInterval(bdxScan.timer); bdxScan.timer = null;
+  if (bdxScan.stream){ bdxScan.stream.getTracks().forEach(function(t){ t.stop(); }); bdxScan.stream = null; }
+  const ov = document.getElementById("bdxScan"); if (ov) ov.remove();
+}
+function bdxFound(text){
+  const c = bdxClean(text), m = c.match(BDX_RE); let val = m ? m[0] : String(text || "").trim();
+  if (!m){ const lk = val.match(/#(?:bd|stempelcode)=([^&\s]+)/i); if (lk) val = decodeURIComponent(lk[1]); val = val.replace(/^BCADV:/i, "").trim(); }   // v249: advent-QR (BCADV:...) en links ook
+  bdxStop(); const box = document.getElementById("salonRemote"); if (!box) return;
+  const inp = box.querySelector("#srmCode"), btn = box.querySelector('[data-srm="check"]'); if (!inp || !btn) return;
+  inp.value = val; btn.click();
+}
+async function bdxOpenScan(){
+  bdxStop();
+  const ov = document.createElement("div"); ov.id = "bdxScan"; ov.className = "bdx-ov";
+  ov.innerHTML = '<div class="bdx-card"><h3>📷 Scan de code van de klant</h3><video id="bdxVideo" playsinline muted autoplay></video><p id="bdxStatus" class="ingr-muted">Camera starten…</p><button type="button" class="chip chip--sm" data-bdx="stop">Annuleren</button></div>';
+  document.body.appendChild(ov);
+  const st = function(t){ const e = document.getElementById("bdxStatus"); if (e) e.textContent = t; };
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("geen camera");
+    bdxScan.stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:"environment" } }, audio:false });
+    const v = document.getElementById("bdxVideo"); if (!v){ bdxStop(); return; }
+    v.srcObject = bdxScan.stream; await v.play().catch(function(){});
+  } catch(e){ st("Camera niet beschikbaar of niet toegestaan. Typ de code dan zelf in."); return; }
+  bdxScan.det = null;
+  try { if ("BarcodeDetector" in window){ const f = await BarcodeDetector.getSupportedFormats(); if (f.indexOf("qr_code") >= 0) bdxScan.det = new BarcodeDetector({ formats:["qr_code"] }); } } catch(e){ bdxScan.det = null; }
+  if (!bdxScan.det){ const ok = await bdxLoad("assets/lib/jsQR.js", function(){ return typeof window.jsQR === "function"; }); if (!ok){ st("Scanner kon niet laden. Typ de code dan zelf in."); return; } }
+  st("Houd de QR-code in beeld.");
+  const cv = document.createElement("canvas");
+  bdxScan.timer = setInterval(async function(){
+    const v = document.getElementById("bdxVideo"); if (!v || bdxScan.busy || v.readyState < 2 || !v.videoWidth) return;
+    bdxScan.busy = true;
+    try {
+      let text = null;
+      if (bdxScan.det){ const r = await bdxScan.det.detect(v); if (r && r.length) text = r[0].rawValue; }
+      else { const sc = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight)), w = Math.round(v.videoWidth * sc), h = Math.round(v.videoHeight * sc); cv.width = w; cv.height = h;
+        const cx = cv.getContext("2d", { willReadFrequently:true }); cx.drawImage(v, 0, 0, w, h); const r = window.jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts:"dontInvert" }); if (r) text = r.data; }
+      if (text){ bdxFound(text); return; }
+    } catch(e){}
+    bdxScan.busy = false;
+  }, 200);
+}
+window.bdxFound = bdxFound;   // voor tests
+document.addEventListener("click", function(ev){
+  const b = ev.target && ev.target.closest ? ev.target.closest("[data-bdx]") : null; if (!b) return;
+  if (b.dataset.bdx === "scan") bdxOpenScan();
+  if (b.dataset.bdx === "stop") bdxStop();
+  if (b.dataset.bdx === "close"){ const o = document.getElementById("bdxQr"); if (o) o.remove(); try { history.replaceState(null, "", location.pathname + location.search); } catch(e){} }
+});
 const HOME_V2_LIVE = true;
 (function(){
   /* v238: de nieuwe startpagina is NOOIT meer blijvend op een toestel. Ze staat enkel aan zolang het adres zelf

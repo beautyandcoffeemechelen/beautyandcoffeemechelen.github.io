@@ -4896,7 +4896,7 @@
         <p class="reward-voucher__text">${text}</p>
         <p class="reward-voucher__date">${t(expired ? "reward_expired" : "reward_valid_until", lang).replace("{date}", dateStr)}</p>
         <p class="reward-voucher__how">${t("reward_how", lang)}</p>
-        ${expired ? "" : `<div class="reward-code"><p class="reward-voucher__how">${t("reward_code_intro", lang)}</p><p class="reward-code__c"><b data-reward-code>…</b></p><p><button type="button" class="chip chip--sm" data-action="reward-copy">${t("reward_code_copy", lang)}</button> <a class="chip chip--sm" id="rewardWa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a></p></div>`}
+        ${expired ? "" : `<div class="reward-code"><p class="reward-voucher__how">${t("reward_code_intro", lang)}</p><p class="reward-code__c"><b data-reward-code>…</b></p><canvas class="reward-code__qr" data-reward-qr width="360" height="360" hidden></canvas><p><button type="button" class="chip chip--sm" data-action="reward-copy">${t("reward_code_copy", lang)}</button> <a class="chip chip--sm" id="rewardWa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a></p></div>`}
         <p class="reward-restart"><button type="button" class="btn btn--outline btn--sm" data-action="reward-restart">${t("reward_restart_btn", lang)}</button></p>
       </div>${(setTimeout(fillRewardCodes, 40), "")}`;
   }
@@ -5475,7 +5475,9 @@
   }
   async function fillRewardCodes(){
     const els = Array.from(document.querySelectorAll("[data-reward-code]")); if (!els.length) return;
-    const c = await rewardCodeText(); els.forEach(el => { el.textContent = c; el.dataset.code = c; }); const wa = document.getElementById("rewardWa"); if (wa && c) wa.href = shopWa("Mijn stempelkaart is vol. Mijn kortingscode: " + c);
+    const c = await rewardCodeText(); els.forEach(el => { el.textContent = c; el.dataset.code = c; });
+    /* v249: ook de kortingscode van de volle stempelkaart als scanbare QR (enkel voorproef tot goedkeuring) */
+    try { if (c && typeof bdxAllowed === "function" && bdxAllowed() && await loadFirstScript(["assets/lib/qr-encoder.js"], () => !!window.BCQRCode)) document.querySelectorAll("[data-reward-qr]").forEach(cv => { cv.hidden = false; drawQrToCanvas(cv, c); }); } catch(e){ /* QR is een extra */ } const wa = document.getElementById("rewardWa"); if (wa && c) wa.href = shopWa("Mijn stempelkaart is vol. Mijn kortingscode: " + c);
   }
   // v223: the customer starts a new card after Sandra applied the discount (nonce cleared = new code for the next card)
   function rewardRestart(){
@@ -5503,8 +5505,8 @@
     let box = document.getElementById("salonRemote"); if (!box){ box = document.createElement("div"); box.id = "salonRemote"; box.className = "salon-remote"; document.body.appendChild(box); }
     box.innerHTML = `<div class="salon-remote__panel"><button type="button" class="shop-lb__x" data-srm="close" aria-label="Sluiten">✕</button>
       <h3>🔑 Klantcodes</h3>
-      <p><b>Code van een klant controleren</b></p><p class="ingr-muted">De klant geeft je een code door: een code van de adventskalender of de kortingscode van een volle stempelkaart. Je ziet meteen waarover het gaat.</p>
-      <input id="srmCode" class="pm-input" placeholder="bv. T08-… of KS-…" autocomplete="off" autocapitalize="characters"><div class="shop-actions"><button type="button" class="btn btn--primary btn--sm" data-srm="check">Controleren</button></div><div id="srmResult"></div>
+      <p><b>Code van een klant controleren</b></p><p class="ingr-muted">De klant geeft je een code door: een code van de adventskalender, de kortingscode van een volle stempelkaart of een verjaardagscode (begint met BD-). Scannen kan ook: tik op 📷 Scan code. Je ziet meteen waarover het gaat.</p>
+      <input id="srmCode" class="pm-input" placeholder="bv. T08-…, KS-… of BD-…" autocomplete="off" autocapitalize="characters"><div class="shop-actions"><button type="button" class="btn btn--primary btn--sm" data-bdx="scan">📷 Scan code</button><button type="button" class="btn btn--outline btn--sm" data-srm="check">Controleren</button></div><div id="srmResult"></div>
       <hr><p><b>📧 Stempelcode voor een klant op afstand</b></p><p class="ingr-muted">Elke code is anders, geldt 45 dagen en werkt één keer. De klant vult hem in bij de stempelkaart, ook op de pc, of opent de link. Je stuurt het bericht zelf.</p>
       <div class="shop-actions"><button type="button" class="btn btn--primary btn--sm" data-srm="mail">Nieuwe stempelcode maken</button></div><div id="srmMail"></div></div>`;
     box.classList.add("is-open");
