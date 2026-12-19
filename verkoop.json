@@ -1,6 +1,6 @@
 {
  "v": 1,
- "u": "2026-12-19T13:32:58.654Z",
+ "u": "2026-12-19T17:26:51.329Z",
  "cats": [
   "verzorging",
   "zepen",
@@ -74,22 +74,6 @@
    "price": 11.5,
    "qty": 1,
    "photo": "assets/verkoop/nieuw-mwg1f3lw-mwg2z17j.jpg"
-  },
-  {
-   "id": "nieuw-mwg1bq89",
-   "name": "Festive Ruby Bottle",
-   "desc": "Speels en kleurrijk! Deze glazen fles combineert opvallende fuchsia/rode pluisjes (lagurus) met frisgroen rendiermos en fijne droogbloemen. Inclusief feestelijk houten label van Beauty & Coffee met 'Fijne Feestdagen' – klaar om cadeau te geven.",
-   "ingr": "",
-   "cat": "boeketten",
-   "skin": "",
-   "tags": [],
-   "photos": [
-    "assets/verkoop/nieuw-mwg1bq89-x0-mwg29nsm.jpg"
-   ],
-   "status": "beschikbaar",
-   "price": 12,
-   "qty": 1,
-   "photo": "assets/verkoop/nieuw-mwg1bq89-mwg2zbj7.jpg"
   },
   {
    "id": "nieuw-mwch3mx2",
