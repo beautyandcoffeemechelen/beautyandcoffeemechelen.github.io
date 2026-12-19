@@ -1,6 +1,6 @@
 {
  "v": 1,
- "u": "2026-12-19T17:56:43.980Z",
+ "u": "2026-12-19T22:44:07.021Z",
  "cats": [
   "verzorging",
   "zepen",
@@ -803,9 +803,9 @@
    "skin": "gevoelige-huid",
    "tags": [],
    "photos": [],
-   "status": "beschikbaar",
+   "status": "uitverkocht",
    "price": 3.5,
-   "qty": 1,
+   "qty": 0,
    "photo": "assets/verkoop/olijf-laurier-aleppozeep-mvl7785j.jpg"
   },
   {
