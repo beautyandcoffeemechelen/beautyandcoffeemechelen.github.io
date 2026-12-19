@@ -1,6 +1,6 @@
 {
  "v": 1,
- "u": "2026-12-19T22:44:07.021Z",
+ "u": "2026-12-19T22:45:12.893Z",
  "cats": [
   "verzorging",
   "zepen",
@@ -793,20 +793,6 @@
    "price": 5,
    "qty": 2,
    "photo": "assets/verkoop/paardenbloemenzeep-mvl776hr.jpg"
-  },
-  {
-   "id": "olijf-laurier-aleppozeep",
-   "name": "Olijf-laurier/Aleppozeep (ca. 30 g)",
-   "desc": "Handgemaakte zeep op basis van olijf- en laurierolie, naar het voorbeeld van Aleppozeep.",
-   "ingr": "Verzeepte natuurlijke oliën (Olijf-, laurierbesolie), water.",
-   "cat": "zepen",
-   "skin": "gevoelige-huid",
-   "tags": [],
-   "photos": [],
-   "status": "uitverkocht",
-   "price": 3.5,
-   "qty": 0,
-   "photo": "assets/verkoop/olijf-laurier-aleppozeep-mvl7785j.jpg"
   },
   {
    "id": "hyalift-biobalance",
