@@ -1,6 +1,6 @@
 {
  "v": 1,
- "u": "2026-12-19T22:45:12.893Z",
+ "u": "2026-12-19T22:55:31.251Z",
  "cats": [
   "verzorging",
   "zepen",
@@ -20,6 +20,20 @@
   "skins": []
  },
  "items": [
+  {
+   "id": "nieuw-mxv0g7p8",
+   "name": "Castillezeep (50g e)",
+   "desc": "Laat je huid stralen met deze ambachtelijke Castillezeep – een tijdloze klassieker die puurheid en duurzaamheid combineert. Gemaakt van extra vierge olijfolie en verrijkt met zeezout, reinigt deze zeep zachtjes terwijl het de natuurlijke balans van je huid herstelt.",
+   "ingr": "Samenstelling: Natuurlijke oliën (Olijfolie extra vierge), zeezout, soda-as, zuiver bronwater.",
+   "cat": "zepen",
+   "skin": "gevoelige-huid",
+   "tags": [],
+   "photos": [],
+   "status": "beschikbaar",
+   "price": 5,
+   "qty": 2,
+   "photo": "assets/verkoop/nieuw-mxv0g7p8-mxv0mic4.jpg"
+  },
   {
    "id": "nieuw-mx2v9l1t",
    "name": "Nordic Flame",
