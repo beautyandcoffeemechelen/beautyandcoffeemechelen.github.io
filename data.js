@@ -1978,7 +1978,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v249 · 16/12/2026";
+const APP_VERSION = "v251 · 22/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -3498,7 +3498,7 @@ const GIFT_CARDS = {
    Code: BD-JJMMDD-VOLGNR-II-MAC (II = initialen van de klant, MAC = 8 tekens van HMAC-SHA256(geheim, "BD2|JJMMDD|VOLGNR|II")). Geldig 21 dagen vanaf JJMMDD.
    Het geheim staat NIET in de code: enkel in het script en op Sandra's gsm (#verjaardagssleutel=...). Controle + 'gebruikt' gebeurt in Klantcodes. */
 /* v243: verjaardagskorting staat eerst enkel in de voorproef (?voorproef=SLEUTEL); pas BDAY_LIVE = true na Sandra's goedkeuring */
-const BDAY_LIVE = false;
+const BDAY_LIVE = true;   /* v251: live voor iedereen, na Sandra's goedkeuring (22/12/2026) */
 const BDAY_MAIL = "beautyandcoffeemechelen@gmail.com", BDAY_DAYS = 21, BDAY_KEY = "bc_bday_secret_v1", BDAY_LEDGER = "bc_salon_rewards_v1";
 const BDAY_TXT = {
   nl: { err_name:"Vul je voor- en achternaam in.", err_email:"Vul een geldig e-mailadres in.", err_date:"Kies een geldige dag en maand.", err_consent:"Vink de toestemming aan om je aan te melden.", opened:"Je e-mailapp is geopend. Verstuur het bericht zelf om je aan te melden." },
@@ -3599,7 +3599,9 @@ document.addEventListener("click", async function(ev){
   ev.stopPropagation(); const out = box.querySelector("#srmResult"), r = await bdayCheck(inp.value); if (!out) return;
   if (!r){ out.innerHTML = "<p>❌ Code niet herkend. Een verjaardagscode ziet er zo uit: BD-261215-0001-ST-ABCD2345.</p>"; return; }
   if (r.state === "nokey"){ out.innerHTML = "<p>🔑 De verjaardagssleutel staat nog niet op dit toestel. Open de link uit het mailtje 'GEHEIM: verjaardagssleutel' op deze gsm.</p>"; return; }
-  if (r.state === "bad"){ out.innerHTML = "<p>❌ Deze code klopt niet (verkeerd overgenomen of niet van mij).</p>"; return; }
+  if (r.state === "bad"){
+    let fp = ""; try { const sc = localStorage.getItem(BDAY_KEY) || ""; const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sc))); fp = Array.from(h.slice(0, 3)).map(function(b){ return ("0" + b.toString(16)).slice(-2); }).join("").toUpperCase(); } catch(e){}
+    out.innerHTML = "<p>❌ Deze code klopt niet (verkeerd overgenomen of niet van mij).</p>" + (fp ? "<p class=\"ingr-muted\">Sleutelcode op dit toestel: <b>" + fp + "</b>. Ze moet gelijk zijn aan de sleutelcode in het mailtje 'Status verjaardagskorting'. Zo niet: open de sleutellink opnieuw op deze gsm (functie stuurSleutelLink).</p>" : ""); return; }
   if (r.state === "used"){ out.innerHTML = "<p>⚠️ Al gebruikt op " + esc2(fmt(new Date(r.used))) + ".</p>"; return; }
   if (r.state === "early"){ out.innerHTML = "<p>⏳ Deze code geldt pas vanaf " + esc2(fmt(r.from)) + ".</p>"; return; }
   if (r.state === "late"){ out.innerHTML = "<p>⌛ Verlopen op " + esc2(fmt(r.until)) + ".</p>"; return; }
