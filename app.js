@@ -2516,6 +2516,10 @@
     if (uEl && uEl.value.trim() === "" && e.u){ uEl.value = e.u; did = true; }
     if (did) showToast("Prijs uit je geheugen ingevuld: " + accEur(e.p) + (isSm ? "" : (e.u ? " per " + e.u : "")) + ".");
   }
+  document.addEventListener("input", ev => {
+    const el = ev.target; if (!el || el.id !== "accRcFilter") return;
+    const q = el.value.trim().toLowerCase(); document.querySelectorAll("li.acc-rc").forEach(li => { li.hidden = !!q && (li.dataset.n || "").indexOf(q) < 0; });
+  });
   document.addEventListener("change", accMemFill);
   document.addEventListener("input", ev => { if (ev.inputType === "insertReplacementText" || ev.inputType === undefined) accMemFill(ev); });
   document.addEventListener("click", ev => {
@@ -2725,8 +2729,10 @@
   }
   /* v252: geheugen voor namen en prijzen bij recepten en kleine materialen (enkel in de voorproef tot Sandra goedkeurt) */
   const ACC_MEM_KEY = "bc_acc_mem_v1", ACC_MEM_LIVE = false;
-  function accMemOn(){
-    if (ACC_MEM_LIVE === true) return true;
+  const ACC_FOLD_LIVE = false;   // v253: recepten open/dicht klappen; enkel voorproef tot Sandra goedkeurt
+  function accMemOn(){ return ACC_MEM_LIVE === true || accPrevOk(); }
+  function accFoldOn(){ return ACC_FOLD_LIVE === true || accPrevOk(); }
+  function accPrevOk(){
     try { const q = new URLSearchParams(location.search).get("voorproef") || ""; if (q && previewMatch(q)) return true; } catch(e){ /* ignore */ }
     try { const k = localStorage.getItem("bc_pp_key") || ""; if (k && previewMatch(k)) return true; } catch(e){ /* ignore */ }
     return false;
@@ -2749,6 +2755,12 @@
     return out;
   }
   const accMemOpts = list => Object.keys(list).sort().map(k => `<option value="${esc(list[k].n)}"></option>`).join("");
+  function accFoldWrap(h, r){
+    if (!accFoldOn()) return h;
+    const m = h.match(/^<li class="pop-row">(<div class="pop-row__top">)([\s\S]*?)<\/div>([\s\S]*)<\/li>$/); if (!m) return h;
+    ACC.rcOpen = ACC.rcOpen || {}; const open = !!ACC.rcOpen[r.id];
+    return `<li class="pop-row acc-rc" data-n="${esc(String(r.name).toLowerCase())}"><button type="button" class="acc-rc-head" data-acc="rcfold" data-id="${esc(r.id)}" aria-expanded="${open}"><span class="acc-rc-arrow">${open ? "▾" : "▸"}</span>${m[2]}</button><div class="acc-rc-body"${open ? "" : " hidden"}>${m[3]}</div></li>`;
+  }
   function accCostsHtml(x){
     const c = x.costs, O = accOverhead(x), F = O.F, v = n => esc(String(Math.round(n * 100) / 100).replace(".", ","));
     const sel = (id, opts, cur) => `<select id="${id}">${opts.map(([k, lb]) => `<option value="${esc(k)}"${cur === k ? " selected" : ""}>${esc(lb)}</option>`).join("")}</select>`;
@@ -2759,12 +2771,12 @@
     const memOn = accMemOn(), dlHtml = memOn ? `<datalist id="accDl_rl">${accMemOpts(accMemList("rl", x))}</datalist><datalist id="accDl_sm">${accMemOpts(accMemList("sm", x))}</datalist>` : "", dlAttr = id => memOn ? ` list="${id}" autocomplete="off"` : "";
     const itemOpts = [["", "(vrije regel, zonder aankoop)"]].concat(x.items.slice().sort((a, b) => a.name.localeCompare(b.name)).map(i => [i.id, i.name + " (" + accEur(accUnit(i)) + " per " + (i.unit || "stuk") + ")"]));
     const rc = c.recipes.map(r => { const k = accRecipeCost(x, r, O);
-      return `<li class="pop-row"><div class="pop-row__top"><span class="pop-row__name">${esc(r.name)} <small>(${esc(ACC_KINDS[r.kind])}${r.yield !== 1 ? ", " + v(r.yield) + " stuks per keer" : ""})</small></span><b class="pop-row__n">${esc(accEur(k.total))}</b></div>
+      const h = `<li class="pop-row"><div class="pop-row__top"><span class="pop-row__name">${esc(r.name)} <small>(${esc(ACC_KINDS[r.kind])}${r.yield !== 1 ? ", " + v(r.yield) + " stuks per keer" : ""})</small></span><b class="pop-row__n">${esc(accEur(k.total))}</b></div>
         <div class="ingr-muted">Materiaal ${esc(accEur(k.matEach))}${r.kind === "behandeling" ? " · kleine materialen " + esc(accEur(k.small)) + " · aandeel vaste kosten cabine " + esc(accEur(k.over)) : r.kind !== "ander" ? " · aandeel vaste kosten verkoop " + esc(accEur(k.over)) : ""} = <b>${esc(accEur(k.total))} per ${r.kind === "behandeling" ? "behandeling" : "stuk"}</b></div>
         <ul class="ingr-muted">${k.rows.map((q, n) => `<li>${esc(q.it ? q.it.name : q.l.name)}: ${v(q.l.qty)} ${esc(q.l.unit || (q.it && q.it.unit) || "")} × ${esc(accEur(q.unit))} = ${esc(accEur(q.c))} <button type="button" class="chip chip--sm" data-acc="rldel" data-id="${esc(r.id)}" data-v="${n}">✕</button></li>`).join("") || "<li>nog geen regels</li>"}</ul>
         <div class="shop-edit"><label>Product uit je aankopen ${sel("accRl_item_" + r.id, itemOpts, "")}</label><label>Of vrije naam<input id="accRl_name_${esc(r.id)}" maxlength="100" placeholder="bv. lavendelolie"${dlAttr("accDl_rl")}></label>
           <label>Hoeveelheid<input id="accRl_qty_${esc(r.id)}" inputmode="decimal" placeholder="bv. 5 (ml, g of stuks)"></label><label>Eenheid<input id="accRl_unit_${esc(r.id)}" maxlength="12" placeholder="ml"></label><label>Prijs per eenheid (€, enkel bij een vrije regel)<input id="accRl_price_${esc(r.id)}" inputmode="decimal"></label>
-          <div class="shop-actions"><button type="button" class="chip chip--sm" data-acc="rladd" data-id="${esc(r.id)}">+ Regel toevoegen</button>${r.kind === "behandeling" ? `<button type="button" class="chip chip--sm" data-acc="rcuse" data-id="${esc(r.id)}">Gebruik als materiaalkost in de gezondheidsmeter</button>` : ""}<button type="button" class="chip chip--sm" data-acc="rcdel" data-id="${esc(r.id)}">Recept verwijderen</button></div></div></li>`; }).join("");
+          <div class="shop-actions"><button type="button" class="chip chip--sm" data-acc="rladd" data-id="${esc(r.id)}">+ Regel toevoegen</button>${r.kind === "behandeling" ? `<button type="button" class="chip chip--sm" data-acc="rcuse" data-id="${esc(r.id)}">Gebruik als materiaalkost in de gezondheidsmeter</button>` : ""}<button type="button" class="chip chip--sm" data-acc="rcdel" data-id="${esc(r.id)}">Recept verwijderen</button></div></div></li>`; return accFoldWrap(h, r); }).join("");
     const rate = c.rate, tOpts = [["", "(geen)"]]; try { PRICE_LIST.forEach(s => s.items.forEach(i => { const p = hNum(i.price); if (p > 0) tOpts.push([s.id + "|" + i.n.nl, i.n.nl + " · €" + p + " · " + hMin(i.time) + " min"]); })); } catch(e){ /* ignore */ }
     const sf = ACC.sessF || {};
     const sess = `<div class="shop-info"><p><b>⏱️ Prijs per minuut-check (doel €${v(rate)} per minuut)</b></p><p class="ingr-muted">Je rekent €${v(rate)} per minuut aan, en dat moet vaste kosten, materiaal en producten dekken. Kies wat je in één bezoek deed, vul de echte begin- en eindtijd in (of laat leeg voor de tijd uit de prijslijst) en de opruim- en wisseltijd erna (handdoeken, kuisen). Gratis extra's of kortingen: vul het bedrag in dat je minder rekende.</p>
@@ -2785,7 +2797,7 @@
       ${dlHtml}${c.small.length ? `<ol class="pop-list">${sm}</ol><p class="ingr-muted">Samen: <b>${esc(accEur(c.small.reduce((s, q) => s + q.cost, 0)))}</b> per behandeling.</p>` : ""}
       <div class="shop-edit"><label>Materiaal<input id="accS2_name" maxlength="80" placeholder="bv. watjes"${dlAttr("accDl_sm")}></label><label>Kost per behandeling (€)<input id="accS2_cost" inputmode="decimal" placeholder="bv. 0,15"></label><div class="shop-actions"><button type="button" class="btn btn--primary btn--sm" data-acc="smadd">+ Toevoegen</button></div></div></div>
       <div class="shop-info"><p><b>Kostprijs per behandeling of product (recepten)</b></p><p class="ingr-muted">Een behandeling of een zeep bestaat uit meerdere producten. Maak een recept, voeg per regel een product uit je aankopen toe met de hoeveelheid, en de app rekent de kostprijs per behandeling of per stuk uit, met kleine materialen en je aandeel vaste kosten erbij.</p>
-      ${c.recipes.length ? `<ol class="pop-list">${rc}</ol>` : ""}${memOn ? `<p class="ingr-muted">🧠 Namen en prijzen die je hier typt, onthoudt de app op dit toestel en stelt ze voor als je opnieuw begint te typen. <button type="button" class="chip chip--sm" data-acc="memclear">Geheugen wissen</button></p>` : ""}
+      ${c.recipes.length && accFoldOn() ? `<div class="shop-edit acc-rc-tools"><label>Zoek een recept<input id="accRcFilter" type="search" maxlength="60" placeholder="bv. zeep" autocomplete="off"></label><div class="shop-actions"><button type="button" class="chip chip--sm" data-acc="rcall" data-v="1">Alles open</button><button type="button" class="chip chip--sm" data-acc="rcall" data-v="0">Alles dicht</button></div></div>` : ""}${c.recipes.length ? `<ol class="pop-list">${rc}</ol>` : ""}${memOn ? `<p class="ingr-muted">🧠 Namen en prijzen die je hier typt, onthoudt de app op dit toestel en stelt ze voor als je opnieuw begint te typen. <button type="button" class="chip chip--sm" data-acc="memclear">Geheugen wissen</button></p>` : ""}
       <div class="shop-edit"><label>Naam<input id="accR_name" maxlength="100" placeholder="bv. Signature gelaatsverzorging of Lavendelzeep"></label><label>Soort ${sel("accR_kind", Object.entries(ACC_KINDS), "behandeling")}</label><label>Aantal stuks per keer (zeep: 12 per bak, behandeling: 1)<input id="accR_yield" inputmode="decimal" value="1"></label>
         <div class="shop-actions"><button type="button" class="btn btn--primary btn--sm" data-acc="rcadd">+ Recept maken</button></div></div></div>`;
   }
@@ -3166,13 +3178,15 @@
     if (a === "shsave"){ const n = accNum(g2("accF_share")); if (n >= 0 && n <= 100){ x.costs.shareSale = n; accSave(); } return accRender(); }
     if (a === "smadd"){ const n = accNum(g2("accS2_cost")); if (!g2("accS2_name") || !(n >= 0)){ showToast("Vul een naam en een bedrag in."); return; } x.costs.small.push({ id:"c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), name:g2("accS2_name"), cost:n }); accMemPut("sm", g2("accS2_name"), "", n); accSave(); return accRender(); }
     if (a === "smdel"){ x.costs.small = x.costs.small.filter(s => s.id !== id); accSave(); return accRender(); }
-    if (a === "rcadd"){ const yy = g2("accR_yield") === "" ? 1 : accNum(g2("accR_yield")); if (!g2("accR_name") || !(yy > 0)){ showToast("Vul een naam in en een aantal groter dan 0."); return; } x.costs.recipes.push({ id:"c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), name:g2("accR_name"), kind:g2("accR_kind"), yield:yy, lines:[] }); accSave(); return accRender(); }
+    if (a === "rcadd"){ const yy = g2("accR_yield") === "" ? 1 : accNum(g2("accR_yield")); if (!g2("accR_name") || !(yy > 0)){ showToast("Vul een naam in en een aantal groter dan 0."); return; } const nid = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4); x.costs.recipes.push({ id:nid, name:g2("accR_name"), kind:g2("accR_kind"), yield:yy, lines:[] }); ACC.rcOpen = ACC.rcOpen || {}; ACC.rcOpen[nid] = 1; accSave(); return accRender(); }
     if (a === "rcdel"){ const r = x.costs.recipes.find(q => q.id === id); if (r && window.confirm("Dit recept verwijderen?\n" + r.name)){ x.costs.recipes = x.costs.recipes.filter(q => q.id !== id); accSave(); accRender(); } return; }
     if (a === "rladd"){ const r = x.costs.recipes.find(q => q.id === id); if (!r) return; const q = accNum(g2("accRl_qty_" + id)), item = g2("accRl_item_" + id), nm = g2("accRl_name_" + id), pr = g2("accRl_price_" + id) === "" ? 0 : accNum(g2("accRl_price_" + id));
       if (!(q > 0) || !(item || nm) || !(pr >= 0)){ showToast("Kies een product of typ een naam, en vul een hoeveelheid in."); return; }
       if (!item && !(pr > 0)){ showToast("Bij een vrije regel hoort een prijs per eenheid."); return; }
       r.lines.push({ item, name:nm, qty:q, unit:g2("accRl_unit_" + id), price:pr }); if (!item && nm) accMemPut("rl", nm, g2("accRl_unit_" + id), pr); accSave(); return accRender(); }
     if (a === "memclear"){ if (window.confirm("Het geheugen met namen en prijzen wissen? Je recepten blijven staan.")){ try { localStorage.removeItem(ACC_MEM_KEY); } catch(e){ /* ignore */ } showToast("Geheugen gewist."); accRender(); } return; }
+    if (a === "rcfold"){ ACC.rcOpen = ACC.rcOpen || {}; const open = !ACC.rcOpen[id]; if (open) ACC.rcOpen[id] = 1; else delete ACC.rcOpen[id]; const li = b.closest("li"), body = li && li.querySelector(".acc-rc-body"); if (body) body.hidden = !open; b.setAttribute("aria-expanded", String(open)); const ar = b.querySelector(".acc-rc-arrow"); if (ar) ar.textContent = open ? "▾" : "▸"; return; }
+    if (a === "rcall"){ ACC.rcOpen = {}; if (v === "1") x.costs.recipes.forEach(q => { ACC.rcOpen[q.id] = 1; }); return accRender(); }
     if (a === "rldel"){ const r = x.costs.recipes.find(q => q.id === id); if (r){ r.lines.splice(Number(v), 1); accSave(); accRender(); } return; }
     if (a === "rcuse"){ const r = x.costs.recipes.find(q => q.id === id); if (r){ const k = accRecipeCost(x, r, accOverhead(x)); x.health.cost[r.name] = Math.round((k.matEach + k.small) * 100) / 100; accSave(); showToast("Materiaalkost bewaard voor “" + r.name + "”: " + accEur(x.health.cost[r.name]) + " (zonder aandeel vaste kosten). De naam moet gelijk zijn aan de behandeling in je prijslijst."); } return; }
     if (a === "kyear"){ ACC.kYear = Number(v); return accRender(); }
