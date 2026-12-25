@@ -2728,8 +2728,8 @@
     return { rows, mat, matEach: mat / y, small, over, total: mat / y + small + over };
   }
   /* v252: geheugen voor namen en prijzen bij recepten en kleine materialen (enkel in de voorproef tot Sandra goedkeurt) */
-  const ACC_MEM_KEY = "bc_acc_mem_v1", ACC_MEM_LIVE = false;
-  const ACC_FOLD_LIVE = false;   // v253: recepten open/dicht klappen; enkel voorproef tot Sandra goedkeurt
+  const ACC_MEM_KEY = "bc_acc_mem_v1", ACC_MEM_LIVE = true;
+  const ACC_FOLD_LIVE = true;   // v255: live (Sandra 25/12/2026)
   function accMemOn(){ return ACC_MEM_LIVE === true || accPrevOk(); }
   function accFoldOn(){ return ACC_FOLD_LIVE === true || accPrevOk(); }
   function accPrevOk(){
