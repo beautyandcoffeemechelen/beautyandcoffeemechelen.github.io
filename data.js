@@ -1985,7 +1985,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v255 · 25/12/2026";
+const APP_VERSION = "v256 · 25/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -2594,7 +2594,12 @@ function actionIsOn(id, today){
   if (!a) return false;
   if (a.soldOut) return false;
   if (!today){ const d = new Date(); today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
-  return (!a.from || today >= a.from) && (!a.until || today <= a.until);
+  if (!((!a.from || today >= a.from) && (!a.until || today <= a.until))) return false;
+  if (id !== "voetobs2027"){   // v255: in januari 2027 geldt enkel de voetobservatie; alle andere acties zijn dan uit
+    const j = CURRENT_ACTIONS.find(x => x.id === "voetobs2027");
+    if (j && !j.soldOut && today >= j.from && today <= j.until) return false;
+  }
+  return true;
 }
 /* PRICE_LINKS (v196): which price-list line sets the price of which treatment
    in the match result. When Sandra changes a price in the app (Prijslijst →

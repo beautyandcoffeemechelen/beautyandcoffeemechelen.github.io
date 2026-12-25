@@ -1866,8 +1866,7 @@
         <ul class="price-items">
           ${items.map(it => `<li class="price-item">
             <div class="price-item__main"><span class="price-item__name">${it.n[lang]}</span><span class="price-item__price">${it.price}</span></div>
-            <div class="price-item__meta">${[it.time, it.d && it.d[lang]].filter(Boolean).join(" · ")}</div>
-            ${it.note ? `<div class="price-item__note">${it.note[lang]}</div>` : ""}
+            ${priceMore(it, lang)}
             ${bhEditRow(it)}
           </li>`).join("")}
         </ul>
@@ -2761,6 +2760,12 @@
     ACC.rcOpen = ACC.rcOpen || {}; const open = !!ACC.rcOpen[r.id];
     return `<li class="pop-row acc-rc" data-n="${esc(String(r.name).toLowerCase())}"><button type="button" class="acc-rc-head" data-acc="rcfold" data-id="${esc(r.id)}" aria-expanded="${open}"><span class="acc-rc-arrow">${open ? "▾" : "▸"}</span>${m[2]}</button><div class="acc-rc-body"${open ? "" : " hidden"}>${m[3]}</div></li>`;
   }
+  function accSecHead(k, title){
+    if (!accFoldOn()) return `<p><b>${title}</b></p>`;
+    const open = !!(ACC.secOpen && ACC.secOpen[k]);
+    return `<button type="button" class="acc-sec-head" data-acc="secfold" data-k="${k}" aria-expanded="${open}"><span class="acc-rc-arrow">${open ? "▾" : "▸"}</span><span class="pop-row__name"><b>${title}</b></span></button>`;
+  }
+  function accSecHid(k){ return (accFoldOn() && !(ACC.secOpen && ACC.secOpen[k])) ? " hidden" : ""; }
   function accCostsHtml(x){
     const c = x.costs, O = accOverhead(x), F = O.F, v = n => esc(String(Math.round(n * 100) / 100).replace(".", ","));
     const sel = (id, opts, cur) => `<select id="${id}">${opts.map(([k, lb]) => `<option value="${esc(k)}"${cur === k ? " selected" : ""}>${esc(lb)}</option>`).join("")}</select>`;
@@ -2786,16 +2791,16 @@
         <label>Doel per minuut (€)<input id="accQ_rate" inputmode="decimal" value="${esc(String(rate).replace(".", ","))}"></label>
         <div class="shop-actions"><button type="button" class="btn btn--primary btn--sm" data-acc="sess">Bereken</button></div></div>${ACC.sessRes || ""}</div>
       `;
-    return sess + `<div class="shop-info"><p><b>Vaste kosten</b></p><p class="ingr-muted">Water, elektriciteit, huur, verzekering, software… Kies waarvoor de kost dient: <b>cabine</b> (behandelingen), <b>verkoop</b> (zepen, boeketten, verkoophoekje) of <b>gedeeld</b>. Bij “beroepsmatig” zet je het deel dat je echt voor je zaak gebruikt (100% voor een aparte cabine, minder voor iets wat je ook privé gebruikt). Bepaal dat percentage samen met je boekhouder of in Dexxter: de app rekent er enkel mee.</p>
+    return sess + `<div class="shop-info">${accSecHead("fx","Vaste kosten")}<div class="acc-sec-body"${accSecHid("fx")}><p class="ingr-muted">Water, elektriciteit, huur, verzekering, software… Kies waarvoor de kost dient: <b>cabine</b> (behandelingen), <b>verkoop</b> (zepen, boeketten, verkoophoekje) of <b>gedeeld</b>. Bij “beroepsmatig” zet je het deel dat je echt voor je zaak gebruikt (100% voor een aparte cabine, minder voor iets wat je ook privé gebruikt). Bepaal dat percentage samen met je boekhouder of in Dexxter: de app rekent er enkel mee.</p>
       ${c.fixed.length ? `<ol class="pop-list">${fx}</ol>` : `<p class="ingr-muted">Nog geen vaste kosten ingegeven.</p>`}
       <div class="shop-edit"><label>Kost<input id="accF_name" maxlength="80" placeholder="bv. elektriciteit"></label><label>Bedrag (€)<input id="accF_amt" inputmode="decimal"></label><label>Per ${sel("accF_per", [["maand", "maand"], ["jaar", "jaar"]], "maand")}</label>
         <label>Voor ${sel("accF_scope", [["cabine", "cabine (behandelingen)"], ["verkoop", "verkoop"], ["gedeeld", "gedeeld"]], "cabine")}</label><label>Categorie in Dexxter (optioneel)${accDexSelect("accF_dex", "")}</label><label>Beroepsmatig gebruik (%)<input id="accF_prof" inputmode="decimal" value="100"></label>
         <div class="shop-actions"><button type="button" class="btn btn--primary btn--sm" data-acc="fxadd">+ Vaste kost toevoegen</button></div><p class="ingr-muted">Kies je een Dexxter-categorie met een standaardpercentage voor bijberoep (bv. 20% voor een personenwagen), dan vult de app dat percentage in; je kan het aanpassen.</p></div>
       ${c.fixed.length ? `<p class="ingr-muted"><b>Per jaar:</b> cabine ${esc(accEur(F.cabine))} · verkoop ${esc(accEur(F.verkoop))} · gedeeld ${esc(accEur(F.gedeeld))} = <b>${esc(accEur(F.total))}</b>. Beroepsmatig deel: <b>${esc(accEur(F.deduct))}</b> (privé: ${esc(accEur(F.total - F.deduct))}).<br>Verdeeld over de zaak: cabine ${esc(accEur(F.cabineD))}, verkoop ${esc(accEur(F.verkoopD))}. Van de gedeelde kosten gaat <input id="accF_share" inputmode="decimal" size="3" value="${v(c.shareSale)}">% naar verkoop <button type="button" class="chip chip--sm" data-acc="shsave">Bewaren</button></p>
-      <p class="ingr-muted">Aandeel per behandeling: ${O.beh > 0 ? esc(accEur(O.perBeh)) + " (" + O.beh + " behandelingen in 12 maanden)" : "nog geen telgegevens (open Populariteit)"} · per verkocht stuk: ${O.sold > 0 ? esc(accEur(O.perSold)) + " (" + v(O.sold) + " verkocht in 12 maanden)" : "nog niets verkocht afgeboekt"}.</p>` : ""}</div>
-      <div class="shop-info"><p><b>Kleine materialen per behandeling</b></p><p class="ingr-muted">Watjes, oorstokjes, tissues, handschoenen… Vul de kost <b>per behandeling</b> in. Ze tellen mee bij elk recept van het soort “behandeling”.</p>
+      <p class="ingr-muted">Aandeel per behandeling: ${O.beh > 0 ? esc(accEur(O.perBeh)) + " (" + O.beh + " behandelingen in 12 maanden)" : "nog geen telgegevens (open Populariteit)"} · per verkocht stuk: ${O.sold > 0 ? esc(accEur(O.perSold)) + " (" + v(O.sold) + " verkocht in 12 maanden)" : "nog niets verkocht afgeboekt"}.</p>` : ""}</div></div>
+      <div class="shop-info">${accSecHead("sm","Kleine materialen per behandeling")}<div class="acc-sec-body"${accSecHid("sm")}><p class="ingr-muted">Watjes, oorstokjes, tissues, handschoenen… Vul de kost <b>per behandeling</b> in. Ze tellen mee bij elk recept van het soort “behandeling”.</p>
       ${dlHtml}${c.small.length ? `<ol class="pop-list">${sm}</ol><p class="ingr-muted">Samen: <b>${esc(accEur(c.small.reduce((s, q) => s + q.cost, 0)))}</b> per behandeling.</p>` : ""}
-      <div class="shop-edit"><label>Materiaal<input id="accS2_name" maxlength="80" placeholder="bv. watjes"${dlAttr("accDl_sm")}></label><label>Kost per behandeling (€)<input id="accS2_cost" inputmode="decimal" placeholder="bv. 0,15"></label><div class="shop-actions"><button type="button" class="btn btn--primary btn--sm" data-acc="smadd">+ Toevoegen</button></div></div></div>
+      <div class="shop-edit"><label>Materiaal<input id="accS2_name" maxlength="80" placeholder="bv. watjes"${dlAttr("accDl_sm")}></label><label>Kost per behandeling (€)<input id="accS2_cost" inputmode="decimal" placeholder="bv. 0,15"></label><div class="shop-actions"><button type="button" class="btn btn--primary btn--sm" data-acc="smadd">+ Toevoegen</button></div></div></div></div>
       <div class="shop-info"><p><b>Kostprijs per behandeling of product (recepten)</b></p><p class="ingr-muted">Een behandeling of een zeep bestaat uit meerdere producten. Maak een recept, voeg per regel een product uit je aankopen toe met de hoeveelheid, en de app rekent de kostprijs per behandeling of per stuk uit, met kleine materialen en je aandeel vaste kosten erbij.</p>
       ${c.recipes.length && accFoldOn() ? `<div class="shop-edit acc-rc-tools"><label>Zoek een recept<input id="accRcFilter" type="search" maxlength="60" placeholder="bv. zeep" autocomplete="off"></label><div class="shop-actions"><button type="button" class="chip chip--sm" data-acc="rcall" data-v="1">Alles open</button><button type="button" class="chip chip--sm" data-acc="rcall" data-v="0">Alles dicht</button></div></div>` : ""}${c.recipes.length ? `<ol class="pop-list">${rc}</ol>` : ""}${memOn ? `<p class="ingr-muted">🧠 Namen en prijzen die je hier typt, onthoudt de app op dit toestel en stelt ze voor als je opnieuw begint te typen. <button type="button" class="chip chip--sm" data-acc="memclear">Geheugen wissen</button></p>` : ""}
       <div class="shop-edit"><label>Naam<input id="accR_name" maxlength="100" placeholder="bv. Signature gelaatsverzorging of Lavendelzeep"></label><label>Soort ${sel("accR_kind", Object.entries(ACC_KINDS), "behandeling")}</label><label>Aantal stuks per keer (zeep: 12 per bak, behandeling: 1)<input id="accR_yield" inputmode="decimal" value="1"></label>
@@ -3185,6 +3190,7 @@
       if (!item && !(pr > 0)){ showToast("Bij een vrije regel hoort een prijs per eenheid."); return; }
       r.lines.push({ item, name:nm, qty:q, unit:g2("accRl_unit_" + id), price:pr }); if (!item && nm) accMemPut("rl", nm, g2("accRl_unit_" + id), pr); accSave(); return accRender(); }
     if (a === "memclear"){ if (window.confirm("Het geheugen met namen en prijzen wissen? Je recepten blijven staan.")){ try { localStorage.removeItem(ACC_MEM_KEY); } catch(e){ /* ignore */ } showToast("Geheugen gewist."); accRender(); } return; }
+    if (a === "secfold"){ const k = b.dataset.k; ACC.secOpen = ACC.secOpen || {}; const open = !ACC.secOpen[k]; if (open) ACC.secOpen[k] = 1; else delete ACC.secOpen[k]; const body = b.nextElementSibling; if (body) body.hidden = !open; b.setAttribute("aria-expanded", String(open)); const ar = b.querySelector(".acc-rc-arrow"); if (ar) ar.textContent = open ? "▾" : "▸"; return; }
     if (a === "rcfold"){ ACC.rcOpen = ACC.rcOpen || {}; const open = !ACC.rcOpen[id]; if (open) ACC.rcOpen[id] = 1; else delete ACC.rcOpen[id]; const li = b.closest("li"), body = li && li.querySelector(".acc-rc-body"); if (body) body.hidden = !open; b.setAttribute("aria-expanded", String(open)); const ar = b.querySelector(".acc-rc-arrow"); if (ar) ar.textContent = open ? "▾" : "▸"; return; }
     if (a === "rcall"){ ACC.rcOpen = {}; if (v === "1") x.costs.recipes.forEach(q => { ACC.rcOpen[q.id] = 1; }); return accRender(); }
     if (a === "rldel"){ const r = x.costs.recipes.find(q => q.id === id); if (r){ r.lines.splice(Number(v), 1); accSave(); accRender(); } return; }
@@ -3647,6 +3653,13 @@
   })();
 
   /* the actions as ONE list (price list = home screen + the ones that are not active now, for Sandra) */
+  /* v255: lange uitleg bij een prijslijn is in- en uitklapbaar ("Meer info"); korte teksten blijven gewoon zichtbaar */
+  function priceMore(it, lang){
+    const d = (it.d && it.d[lang]) || "", n = (it.note && it.note[lang]) || "";
+    if (d.length + n.length <= 90) return `<div class="price-item__meta">${[it.time, d].filter(Boolean).join(" · ")}</div>${n ? `<div class="price-item__note">${n}</div>` : ""}`;
+    const lab = { nl:"Meer info", en:"More info", fr:"Plus d'infos" }[lang] || "Meer info";
+    return `<div class="price-item__meta">${it.time || ""}</div><details class="price-more"><summary>${lab}</summary>${d ? `<div class="price-item__meta">${d}</div>` : ""}${n ? `<div class="price-item__note">${n}</div>` : ""}</details>`;
+  }
   function priceActionsHtml(today){
     const L = state.lang, hid = actHiddenSet();
     let offerTxt = ""; try { offerTxt = actOfferText(hid); } catch(e){}
@@ -3655,7 +3668,7 @@
     const on = new Set(act.map(a => a.id)), rows = [];
     act.filter(a => a.yearly).forEach(a => rows.push(row(a.icon || "🎁", actionFill(a.title[L] || a.title.nl, a, L), actionFill(a.text[L] || a.text.nl, a, L))));
     try {
-      newsSplit().specials.filter(p => !hid.has("p:" + p.url)).forEach(p => {
+      (actJanOnly(today) ? [] : newsSplit().specials.filter(p => !hid.has("p:" + p.url))).forEach(p => {
         const safe = newsSafeUrl(p.url); if (!safe) return;
         const ln = newsOfferLine(p);
         rows.push(row("🍂", esc(newsShortTitle(p.title)), (ln.html ? ln.rest : esc(ln.rest)) + ` <a class="offer-line__more" href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${t("specials_more", L)}</a>`));
@@ -3794,8 +3807,8 @@
         </div>
       </div>`;
     let offers = "";
-    try { offers = newsActionsCardHtml(); } catch(e){ offers = ""; }
-    const inner = active.filter(a => a.yearly).map(card).join("") + offers + active.filter(a => !a.yearly).map(card).join("") + bhActsActive(today).map(card).join("");
+    try { offers = actJanOnly(today) ? "" : newsActionsCardHtml(); } catch(e){ offers = ""; }
+    const inner = active.filter(a => a.yearly).map(card).join("") + offers + active.filter(a => !a.yearly).map(card).join("") + (actJanOnly(today) ? "" : bhActsActive(today).map(card).join(""));
     const manage = actSalon() ? actManageHtml(today) : "";
     wrap.innerHTML = (inner.trim() || manage) ? `<p class="actions-block__label">${t("actions_now_label", lang)}</p>` + inner + manage : "";
     wraps.forEach(w => w.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", actClick)));
@@ -3803,8 +3816,11 @@
     wraps.forEach(w => w.querySelectorAll("[data-offer-book]").forEach(x => x.addEventListener("click", () => trackEvent("offer-whatsapp"))));
   }
   // active actions today (yearly ones first); soldOut stops an action everywhere
+  // v255: in januari 2027 zijn alle andere acties weg; enkel de voetobservatie (Podotracks) blijft
+  function actJanOnly(today){ try { return typeof actionIsOn === "function" && actionIsOn("voetobs2027", today); } catch(e){ return false; } }
   function activeActionsNow(today){
     if (typeof CURRENT_ACTIONS === "undefined") return [];
+    if (actJanOnly(today)) return CURRENT_ACTIONS.filter(a => a.id === "voetobs2027" && !a.soldOut);
     return CURRENT_ACTIONS.filter(a => !a.soldOut).map(a => actionWindow(a, today)).filter(a => a && (!a.from || today >= a.from) && (!a.until || today <= a.until))
       .sort((x, y) => (y.yearly ? 1 : 0) - (x.yearly ? 1 : 0));
   }
