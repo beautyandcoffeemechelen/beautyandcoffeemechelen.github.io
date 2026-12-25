@@ -121,7 +121,7 @@
   "pricelist_button": "Voir les tarifs",
   "search_button": "🔍 Rechercher dans l’appli",
   "pricelist_title": "Tarifs",
-  "pricelist_intro": "Tarifs en vigueur depuis le 1/06/2026. Prix finaux, exonérés de TVA. Soins uniquement sur rendez-vous. Pour les rendez-vous en 2027 ou plus tard, les prix peuvent encore changer (indexation, hausse du prix des produits).",
+  "pricelist_intro": "Tarifs jusqu'au 31/12/2026 inclus. Prix finaux, exonérés de TVA. Soins uniquement sur rendez-vous. De nouveaux tarifs s'appliquent à partir du 1/01/2027 : cette liste se mettra à jour automatiquement.",
   "pricelist_search": "Rechercher un soin…",
   "pricelist_empty": "Aucun résultat. Essayez un autre mot.",
   "pricelist_contact_title": "Prendre rendez-vous ?",
@@ -977,7 +977,7 @@
   "allergy_noalt": "pas de remplaçant : passer l’étape ou en parler avant",
   "allergy_unknown": "ingrédients inconnus, vérifier l’étiquette",
   "book_allergy_line": "Allergie : {a}.",
-  "price_index_note": "Vous réservez pour 2027 ou plus tard ? Les prix peuvent encore changer (indexation, hausse du prix des produits). Vous serez toujours prévenu(e) à l’avance.",
+  "price_index_note": "De nouveaux tarifs s'appliquent à partir du 1/01/2027. La liste des prix se met à jour automatiquement.",
   "online_take_q": "Réservé en ligne ? Ajoutez aussi votre rendez-vous dans l’appli",
   "online_take_btn": "✅ Réservé ? Reprenez votre rendez-vous dans l’appli",
   "online_take_no": "Pas réservé",
@@ -2623,6 +2623,7 @@
 };
 
   I18N.fr = FR.i18n;
+  if (typeof price2027Texts === "function") price2027Texts();
   window.KID_CONTENT_FR = FR.kid;
   window.SUN_TIP_FR = FR.sunTip;
 
@@ -2654,8 +2655,8 @@
     setFr(sec.title, src.title);
     if (sec.note) setFr(sec.note, src.note);
     sec.items.forEach((it, i) => {
-      const row = src.items[i];
-      if (!row || row[0] !== it.n.nl) { console.warn("FR: price item mismatch", sec.id, i, it.n.nl); return; }
+      const row = src.items.find(r => r[0] === it.n.nl);
+      if (!row) { if (typeof it.n.fr !== "string") console.warn("FR: price item mismatch", sec.id, i, it.n.nl); return; }
       setFr(it.n, row[1]);
       if (it.d) setFr(it.d, row[2]);
       if (it.note) setFr(it.note, row[3]);

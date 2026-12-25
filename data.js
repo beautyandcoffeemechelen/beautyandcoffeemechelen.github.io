@@ -1895,6 +1895,13 @@ const CURRENT_ACTIONS = [
     text:{ nl:"Een frisse huid in 30 minuten, voor €50 in plaats van €60, met kwaliteitsproducten uit mijn vorige assortiment (Bio Balance, Guinot, Dr. Renaud en Safety4You). Vermeld “opgebruikactie” als je boekt. Zolang de voorraad strekt.",
            en:"Fresh skin in 30 minutes, for €50 instead of €60, with quality products from my previous range (Bio Balance, Guinot, Dr. Renaud and Safety4You). Mention “special offer” when you book. While stocks last.",
            fr:"Une peau fraîche en 30 minutes, 50 € au lieu de 60 €, avec des produits de qualité de ma gamme précédente (Bio Balance, Guinot, Dr. Renaud et Safety4You). Mentionnez « offre spéciale » en réservant. Jusqu’à épuisement du stock." } },
+  /* v254: januari 2027 — gratis voetobservatie met Podotracks voor bestaande pedicureklanten (Sandra, 25/12/2026).
+     Staat vanzelf aan van 1/01 tot en met 31/01/2027; in de voorproef te zien met &datum=2027-01-10. */
+  { id:"voetobs2027", icon:"👣", from:"2027-01-01", until:"2027-01-31", soldOut:false,
+    title:{ nl:"Gratis voetobservatie met Podotracks", en:"Free foot observation with Podotracks", fr:"Observation des pieds gratuite avec Podotracks" },
+    text:{ nl:"In januari 2027 krijgen mijn bestaande pedicureklanten tijdens hun pedicure een gratis aanvullende voetobservatie met Podotracks (voetafdrukken). We bekijken samen de drukverdeling onder je voeten, drukpunten en eeltvorming, de slijtage van je schoenzolen, of je schoenen goed passen en of een verdere beoordeling door een podoloog nuttig kan zijn. De pedicure kost €40 en de observatie is volledig inbegrepen. De voetobservatie is geen medische diagnose. Enkel voor bestaande pedicureklanten, op afspraak en zolang er plaatsen beschikbaar zijn.",
+           en:"In January 2027 my existing pedicure clients get a free extra foot observation with Podotracks (foot prints) during their pedicure. Together we look at the pressure distribution under your feet, pressure points and hard skin, the wear on your shoe soles, whether your shoes fit well and whether a further assessment by a podiatrist could be useful. The pedicure costs €40 and the observation is fully included. The foot observation is not a medical diagnosis. Only for existing pedicure clients, by appointment and while places are available.",
+           fr:"En janvier 2027, mes clientes et clients de pédicure existants bénéficient, pendant leur pédicure, d'une observation des pieds supplémentaire gratuite avec Podotracks (empreintes des pieds). Nous regardons ensemble la répartition de la pression sous vos pieds, les points de pression et les callosités, l'usure de vos semelles, si vos chaussures vous vont bien et si une évaluation complémentaire par un podologue peut être utile. La pédicure coûte 40 € et l'observation est entièrement incluse. L'observation des pieds n'est pas un diagnostic médical. Uniquement pour les clients de pédicure existants, sur rendez-vous et dans la limite des places disponibles." } },
   { id:"grabbelton", icon:"🎁", from:null, until:null, soldOut:false,
     title:{ nl:"Grabbelton", en:"Lucky dip" },
     text:{ nl:"Besteed je €75 of meer tijdens dezelfde afspraak? Dan mag je één keer grabbelen in de grabbelton. Zolang de voorraad strekt.",
@@ -1978,7 +1985,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v253 · 24/12/2026";
+const APP_VERSION = "v254 · 24/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -2646,6 +2653,7 @@ const PRICE_LIST = [
     PI("Handpeeling & -massage","Hand peeling & massage","10′","€10"),
     PI("LED-therapie","LED therapy","10′","€10"),
     PI("Ontharing wenkbrauwen","Eyebrow hair removal","15′","€15"),
+    PI("Cupping gelaat","Facial cupping","15′","€15"),
     PI("Ampul / serum","Ampoule / serum","5′","€5"),
     PI("Peel-off masker","Peel-off mask","20′","€15"),
     PI("Collageenvliesmasker","Collagen sheet mask","20′","€20"),
@@ -2705,6 +2713,7 @@ const PRICE_LIST = [
     PI("Volledige benen","Full legs","60′","€50")
   ]},
   { id:"body", icon:"🤍", title:{ nl:"Lichaamsverzorging & massage", en:"Body care & massage" }, items:[
+    PI("Gelaatsmassage met cuppingtechniek","Facial massage with cupping technique","30′","€30"),
     PI("Cuppingmassage","Cupping massage","60′","€60","Gerichte cuppingmassage op specifieke zones.","Targeted cupping massage on specific zones."),
     PI("Cupping Body Renewal","Cupping Body Renewal","120′","€120","Peeling, Thermo Body Pack en cupping voor één lichaamszone per sessie.","Peeling, Thermo Body Pack and cupping for one body zone per session."),
     PI("Zweedse full body massage","Swedish full body massage","60′","€70","Relaxerend en spierversoepelend.","Relaxing and muscle-softening."),
@@ -2753,6 +2762,116 @@ const PRICE_LIST = [
        "Privé 1 op 1","Private 1-to-1")
   ]}
 ];
+
+/* ============================================================
+   PRIJSLIJST 2027 (v254) — nieuwe tarieven uit de nieuwsbrief van 24/12/2026.
+   Gelden voor afspraken die vanaf 1/01/2027 worden vastgelegd (al geboekte
+   afspraken houden het oude tarief). De app schakelt vanzelf om op 1/01/2027.
+   Voorproef: ?voorproef=SLEUTEL → de nieuwe prijzen zijn nu al te zien;
+   met &datum=2026-12-30 (of de datumkiezer in de gele balk) zie je de oude.
+   Niet vermelde prijzen blijven zoals ze zijn.
+   ============================================================ */
+(function(){ const f = function(sec, nl, fr){ const it = PRICE_LIST.find(function(x){return x.id===sec;}).items.find(function(i){return i.n.nl===nl;}); if (it) it.n.fr = fr; };
+  f("facial-extra","Cupping gelaat","Cupping du visage"); f("body","Gelaatsmassage met cuppingtechniek","Massage du visage avec technique de cupping"); })();
+const PRICE2027_FROM = "2027-01-01";
+function price2027On(){
+  try {
+    const q = new URLSearchParams(location.search), prev = previewMatch(q.get("voorproef")), dt = q.get("datum");
+    if (prev && dt && /^\d{4}-\d{2}-\d{2}$/.test(dt)) return dt >= PRICE2027_FROM;
+    if (prev) return true;
+  } catch(e){ /* ignore */ }
+  const d = new Date(), k = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  return k >= PRICE2027_FROM;
+}
+const PRICES_2027 = {   // "sectie|naam": [oude prijs (controle), nieuwe prijs]
+  "facial|Fill Me Micro Infusie Treatment":["€99","€100"], "facial|Fruitzurenpeeling 4/26 Dr. Renaud":["€100","€105"],
+  "facial|Huidvernieuwende Hydra Peeling pH":["€100","€110"], "facial|Lift Summum":["€120","€125"], "facial|Anti-Age":["€125","€130"],
+  "facial-extra|Handpeeling & -massage":["€10","€15"], "facial-extra|Ontharing wenkbrauwen":["€15","€18"],
+  "facial-extra|Anti-aging paraffinemasker":["€20","€25"], "facial-extra|Touch-up dagmake-up na gelaatsverzorging":["€25","€30"],
+  "makeup|Touch-up dagmake-up na gelaatsverzorging":["€25","€30"], "makeup|Avondmake-up / Party / Glam":["€60","€65"],
+  "makeup|Bridal proefmake-up":["€65","€70"], "makeup|Bridal proefmake-up & bruidsmake-up":["€135","€140"],
+  "brows|Henna Brows":["€50","€55"], "lashes|Lash Tinting (kleuren wimpers)":["€20","€25"],
+  "manicure|Express manicure":["€30","€35"], "manicure|Uitgebreide manicure":["€35","€40"], "manicure|Kindermanicure":["€20","€25"],
+  "waxing|Kin":["€10","€12"], "waxing|Bovenlip":["€10","€12"], "waxing|Wenkbrauwen (zonder mapping / opschonen)":["€15","€18"],
+  "waxing|Oksels":["€15","€20"], "waxing|Schouders":["€15","€20"], "waxing|Buik":["€20","€25"], "waxing|Borst":["€25","€30"],
+  "waxing|Rug":["€40","€45"], "waxing|Borst & buik":["€40","€55"], "waxing|Volledige benen":["€50","€55"],
+  "body|Afslankingsmassage":["€55","€60"], "body|Energetische lichaamspakking full body":["€110","€120"],
+  "pedicure|Express pedicure":["€30","€35"]
+};
+const PED_HOME_NL = "Alleen binnen 5 km van het salon, met een verplichte voorafgaande anamnese in het salon. Je zorgt voor: een rustige, propere en goed verlichte werkruimte, een stopcontact vlakbij (voor mijn frees en loepelamp), stromend water en zeep, een grote propere handdoek en voldoende ruimte. Huisdieren blijven tijdens de hele behandeling in een aparte ruimte. Enkel op vrijdagavond of zondagavond, afhankelijk van mijn beschikbaarheid. Reserveren enkel via WhatsApp; de afspraak is pas definitief na mijn bevestiging.";
+const PED_HOME_EN = "Only within 5 km of the salon, with a mandatory prior assessment in the salon. You provide: a quiet, clean, well-lit workspace, a power socket nearby (for my drill and loupe lamp), running water and soap, a large clean towel and enough space. Pets stay in a separate room during the whole treatment. Friday or Sunday evenings only, depending on my availability. Booking via WhatsApp only; the appointment is final once I have confirmed it.";
+const PED_HOME_FR = "Uniquement dans un rayon de 5 km du salon, avec une anamnèse préalable obligatoire au salon. Vous prévoyez : un espace de travail calme, propre et bien éclairé, une prise de courant à proximité (pour ma fraise et ma lampe-loupe), de l'eau courante et du savon, une grande serviette propre et suffisamment de place. Les animaux restent dans une autre pièce pendant tout le soin. Uniquement le vendredi soir ou le dimanche soir, selon ma disponibilité. Réservation uniquement par WhatsApp ; le rendez-vous n'est définitif qu'après ma confirmation.";
+const PRICE2027_TEXTS = {
+  nl:{ pricelist_intro:"Prijzen vanaf 1/01/2027. Prijzen zijn eindprijzen, vrijgesteld van btw. Behandelingen enkel op afspraak.",
+       price_index_note:"Prijzen vanaf 1/01/2027: zie de prijslijst." },
+  en:{ pricelist_intro:"Prices from 1/01/2027. Prices are final prices, exempt from VAT. Treatments by appointment only.",
+       price_index_note:"Prices from 1/01/2027: see the price list." },
+  fr:{ pricelist_intro:"Tarifs en vigueur depuis le 1/01/2027. Prix finaux, exonérés de TVA. Soins uniquement sur rendez-vous.",
+       price_index_note:"Tarifs en vigueur depuis le 1/01/2027 : voir la liste des prix." }
+};
+function price2027Texts(){
+  if (!price2027On()) return;
+  try { ["nl","en","fr"].forEach(function(l){ if (typeof I18N === "object" && I18N[l]) Object.keys(PRICE2027_TEXTS[l]).forEach(function(k){ I18N[l][k] = PRICE2027_TEXTS[l][k]; }); }); } catch(e){ /* ignore */ }
+}
+(function applyPrices2027(){
+  if (!price2027On()) return;
+  try {
+    const eur = function(v){ return parseFloat(String(v).replace("€","").replace(",",".")); };
+    const byName = {};
+    PRICE_LIST.forEach(function(sec){
+      sec.items.forEach(function(it){
+        const e = PRICES_2027[sec.id + "|" + it.n.nl];
+        if (e){ if (it.price === e[0]) it.price = e[1]; else console.warn("Prijs 2027: onverwachte oude prijs", sec.id, it.n.nl, it.price); byName[it.n.nl] = it.price; }
+      });
+    });
+    // pedicure: nieuw aanbod (vervangt de 'Uitgebreide pedicure')
+    const ped = PRICE_LIST.find(function(s){ return s.id === "pedicure"; });
+    if (ped){
+      const old = ped.items.findIndex(function(i){ return i.n.nl === "Uitgebreide pedicure"; });
+      if (old >= 0){
+        const NEW = [
+          PI("Anamnese inclusief Podotracks, zonder pedicurebehandeling","Assessment incl. Podotracks, without pedicure treatment","30′","€25",
+             "Uitgebreide anamnese met Podotracks (blauwdrukken van de drukzones onder je voeten).","Extended assessment with Podotracks (blueprints of the pressure zones under your feet)."),
+          PI("Eerste pedicure op maat, inclusief anamnese en Podotracks","First tailor-made pedicure, incl. assessment and Podotracks","60–90′","€50",
+             "Uitgebreide anamnese met Podotracks, een blik op je voeten, eeltvorming en de slijtage en pasvorm van je schoenen. Daarna een pedicure die afgestemd is op jouw voeten.",
+             "Extended assessment with Podotracks, a look at your feet, hard skin and the wear and fit of your shoes. Then a pedicure tailored to your feet.",
+             "De voetobservatie is geen medische diagnose. Indien nodig kan verder onderzoek door een podoloog, dermatoloog of huisarts worden aangeraden.",
+             "The foot observation is not a medical diagnosis. If needed, further examination by a podiatrist, dermatologist or GP may be advised."),
+          PI("Vervolgbehandeling pedicure op maat (binnen 3–8 weken)","Follow-up tailor-made pedicure (within 3–8 weeks)","60′","€40",
+             "Voetverzorging op maat, afgestemd op de eerste afspraak.","Tailor-made foot care, based on the first appointment.",
+             "Dit tarief geldt bij regelmatige voetverzorging binnen 3–8 weken, in overleg na de vorige afspraak. Bij een langere tussenperiode of een uitgebreidere behandeling bespreek ik vooraf welk tarief van toepassing is.",
+             "This rate applies to regular foot care within 3–8 weeks, in consultation after the previous appointment. For a longer gap or a more extensive treatment I will tell you the applicable rate beforehand."),
+          PI("Supplement overmatige eeltbehandeling / eeltpitten, per begonnen 15′","Add-on: heavy hard-skin treatment / corn removal, per started 15′","15′","€10",
+             "Voor extra eeltverwijdering of het verwijderen van eeltpitten.","For extra hard-skin removal or corn removal."),
+          PI("Pedicure op maat aan huis","Tailor-made pedicure at your home","60′","€60",
+             "Pedicure op maat bij jou thuis, na een eerste anamnese in het salon.","Tailor-made pedicure at your home, after a first assessment in the salon.",
+             PED_HOME_NL, PED_HOME_EN)
+        ];
+        const eelt = NEW.splice(3,1)[0]; NEW.push(eelt);
+        eelt.n.fr = "Supplément : callosités importantes / cors, par 15′ entamées"; eelt.d.fr = "Pour une élimination supplémentaire des callosités ou des cors.";
+        NEW[3].n.fr = "Pedicure sur mesure à domicile";
+        NEW[0].n.fr = "Anamnèse avec Podotracks, sans soin de pédicure"; NEW[0].d.fr = "Anamnèse approfondie avec Podotracks (empreintes des zones de pression sous vos pieds).";
+        NEW[1].n.fr = "Première pédicure sur mesure, anamnèse et Podotracks inclus"; NEW[1].d.fr = "Anamnèse approfondie avec Podotracks, un regard sur vos pieds, les callosités ainsi que l'usure et l'ajustement de vos chaussures. Puis une pédicure adaptée à vos pieds.";
+        NEW[1].note.fr = "L'observation des pieds n'est pas un diagnostic médical. Si nécessaire, un examen complémentaire par un podologue, un dermatologue ou un médecin généraliste peut être conseillé.";
+        NEW[2].n.fr = "Pédicure sur mesure de suivi (dans les 3–8 semaines)"; NEW[2].d.fr = "Soin des pieds sur mesure, adapté au premier rendez-vous.";
+        NEW[2].note.fr = "Ce tarif s'applique aux soins réguliers dans les 3–8 semaines, en concertation après le rendez-vous précédent. En cas d'intervalle plus long ou de soin plus complet, je vous indique à l'avance le tarif applicable.";
+        NEW[3].d.fr = "Pédicure sur mesure chez vous, après une première anamnèse au salon."; NEW[3].note.fr = PED_HOME_FR;
+        ped.items.splice.apply(ped.items, [old, 1].concat(NEW));
+        byName["Eerste pedicure op maat, inclusief anamnese en Podotracks"] = "€50";
+      }
+    }
+    // gekoppelde behandelingen in de match volgen de nieuwe prijs
+    if (typeof PRICE_LINKS === "object") PRICE_LINKS.pedicure = "Eerste pedicure op maat, inclusief anamnese en Podotracks";
+    TREATMENTS_CATALOG.forEach(function(tr){
+      const link = PRICE_LINKS[tr.id]; if (!link || !byName[link]) return;
+      tr.price = tr.price.replace(/€\s?\d+(?:[.,]\d+)?/, byName[link]);
+      if (tr.id === "pedicure") tr.price = "€50 (60–90')";
+      if (tr.id === "manipedispa") tr.price = "€40 manicure + €50 pedicure op maat + €30 SPA-supplement";
+    });
+    TREATMENTS_CATALOG.forEach(function(tr){ if (tr.id === "manipedispa") tr.price = "€40 manicure + €50 pedicure op maat + €30 SPA-supplement"; });
+  } catch(e){ /* ignore */ }
+  price2027Texts();
+})();
 
 /* ============================================================
    HOUSE RULES (screen "Huisregels") — taken from the website.
