@@ -1713,3 +1713,8 @@ html.home-v2 section[data-step="welcome"] > .welcome-search{ order:60; margin-to
 .price-more .price-item__note,.price-more .price-item__meta{margin-top:.3rem}
 .acc-sec-head{display:flex;align-items:center;gap:.5rem;width:100%;background:none;border:0;padding:.5rem 0;font:inherit;text-align:left;color:inherit;cursor:pointer}
 .acc-sec-head .pop-row__name{flex:1}
+
+.bday-terms{margin:.6rem 0 0;font-size:13px}
+.bday-terms summary{cursor:pointer;font-weight:600;padding:.25rem 0}
+.bday-terms ul{margin:.3rem 0 0 1.1rem;padding:0}
+.bday-terms li{margin:.25rem 0}

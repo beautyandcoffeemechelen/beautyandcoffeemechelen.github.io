@@ -1985,7 +1985,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v256 · 25/12/2026";
+const APP_VERSION = "v257 · 26/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -3654,7 +3654,8 @@ function bdayPanel(){
     '<label class="bday-card__consent"><input id="bdConsent" type="checkbox"> <span data-i18n="bd_consent">Ik geef toestemming dat Beauty &amp; Coffee mijn e-mailadres en mijn verjaardag (enkel dag en maand, geen jaartal) bewaart om me elk jaar een kortingscode te mailen. Ik kan dit altijd laten verwijderen met een mailtje.</span></label>' +
     '<p class="bday-card__msg" id="bdMsg" role="status" aria-live="polite"></p>' +
     '<button type="submit" class="btn btn--primary btn--wide" data-i18n="bd_submit">Aanmelden (opent je e-mail)</button></form>' +
-    '<p class="bday-card__note" data-i18n="bd_note">Je e-mailapp opent met een kant-en-klaar bericht: jij verstuurt het zelf. Je krijgt een bevestiging.</p>';
+    '<p class="bday-card__note" data-i18n="bd_note">Je e-mailapp opent met een kant-en-klaar bericht: jij verstuurt het zelf. Je krijgt een bevestiging.</p>' +
+    '<details class="bday-terms"><summary data-i18n="bd_terms_title">Voorwaarden</summary><ul><li data-i18n="bd_terms1">10% korting op één behandeling of één product naar keuze, tijdens één afspraak of aankoop.</li><li data-i18n="bd_terms2">Je code is 3 weken geldig vanaf je verjaardag (de einddatum staat in je mail) en kan één keer gebruikt worden.</li><li data-i18n="bd_terms3">De code is persoonlijk en niet overdraagbaar. De initialen op de code moeten bij je naam passen.</li><li data-i18n="bd_terms4">Niet te combineren met andere acties, kortingen of voordeelbonnen: je kiest zelf het voordeligste. Niet geldig op de aankoop van cadeaubonnen.</li><li data-i18n="bd_terms5">Niet omwisselbaar voor geld. Een verlopen of gebruikte code wordt niet verlengd of vervangen.</li><li data-i18n="bd_terms6">Meld je aan vóór je verjaardag, vanaf het e-mailadres dat je invult. Is je verjaardag dit jaar al voorbij, dan krijg je je eerste code volgend jaar.</li><li data-i18n="bd_terms7">Geen mail meer? Antwoord op een verjaardagsmail met STOP als eerste regel en ik wis je gegevens.</li></ul></details>';
   setTimeout(function(){
     bdayFillMonths();
     new MutationObserver(bdayFillMonths).observe(document.documentElement, { attributes:true, attributeFilter:["lang"] });
