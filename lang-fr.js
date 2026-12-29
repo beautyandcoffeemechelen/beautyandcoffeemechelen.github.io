@@ -108,7 +108,7 @@
   "home_row_news": "💌 Newsletter",
   "home_row_info": "Bon à savoir",
   "home_row_bday": "Réduction anniversaire",
-  "bd_intro": "C'est votre anniversaire ? Profitez de 10 % de réduction pendant 3 semaines sur un soin ou un produit de votre choix. Inscrivez-vous et je vous envoie un code personnel le jour J.",
+  "bd_intro": "C'est votre anniversaire ? Profitez de 15 % de réduction pendant 4 semaines sur un soin ou un produit de votre choix. Inscrivez-vous et je vous envoie un code personnel le jour J.",
   "bd_name": "Prénom et nom",
   "bd_email": "Adresse e-mail",
   "bd_day": "Jour",
@@ -117,8 +117,8 @@
   "bd_submit": "S'inscrire (ouvre votre e-mail)",
   "bd_note": "Votre application e-mail s'ouvre avec un message prêt à envoyer : vous l'envoyez vous-même. Vous recevrez une confirmation.",
   "bd_terms_title": "Conditions",
-  "bd_terms1": "10 % de réduction sur un soin ou un produit de votre choix, lors d'un seul rendez-vous ou achat.",
-  "bd_terms2": "Votre code est valable 3 semaines à partir de votre anniversaire (la date de fin figure dans votre e-mail) et utilisable une seule fois.",
+  "bd_terms1": "15 % de réduction sur un soin ou un produit de votre choix, lors d'un seul rendez-vous ou achat.",
+  "bd_terms2": "Votre code est valable 4 semaines à partir de votre anniversaire (la date de fin figure dans votre e-mail) et utilisable une seule fois.",
   "bd_terms3": "Le code est personnel et non transmissible. Les initiales du code doivent correspondre à votre nom.",
   "bd_terms4": "Non cumulable avec d'autres offres, réductions ou bons : vous choisissez la plus avantageuse. Non valable pour l'achat de bons cadeaux.",
   "bd_terms5": "Non échangeable contre de l'argent. Un code expiré ou utilisé n'est ni prolongé ni remplacé.",
@@ -667,6 +667,7 @@
   "why_sun": "Comme vous avez été au soleil récemment, nous avons choisi un soin sûr pour votre peau en ce moment.",
   "why_drink_coffee": "Accompagné d'un {drink}.",
   "why_drink_coffee_notes": "Accompagné d'un {drink}, aux notes de {notes}.",
+  "drink_beans_note": "Notre café de spécialité change : vous recevez les grains disponibles à ce moment-là.",
   "why_drink_decaf": "Vous avez choisi sans caféine, pour savourer en douceur : {drink}.",
   "why_drink_tea": "Vous avez choisi un thé qui donne un petit coup de pouce : {drink}.",
   "why_drink_tea_decaf": "Vous avez choisi sans caféine, donc quelque chose de doux et apaisant : {drink}.",
@@ -1352,6 +1353,11 @@
    "funfact": "Le soin utilise des micro-aiguilles plus fines qu'un cheveu pour administrer le sérum efficacement.",
    "aftercare": "Évitez de vous maquiller pendant les 24 premières heures et restez à l'écart du soleil et du sauna pendant 48 heures. L'application quotidienne d'une crème solaire SPF 50 est essentielle pour bien protéger votre peau tout juste rafraîchie."
   },
+  "equilibrepurete": {
+   "benefits": "Un soin du visage purifiant pour les peaux à imperfections, points noirs, pores dilatés ou boutons : un exfoliant chauffant, un masque purifiant à l’argile et un sérum crème qui matifie et unifie le teint.",
+   "funfact": "Frotter stimule la production de sébum : nettoyez une peau à imperfections en douceur et séchez-la en tamponnant.",
+   "aftercare": "Utilisez chaque jour un SPF 50 pendant 7 jours, ne pressez rien et évitez les gommages pendant 48 heures."
+  },
   "fruitacid": {
    "benefits": "Un peeling professionnel aux acides de fruits, visant un teint plus frais et plus uniforme.",
    "funfact": "L'épiderme se compose de pas moins de 4 à 5 fines sous-couches — les zones très sollicitées, comme la paume des mains, ont même une couche supplémentaire.",
@@ -1394,7 +1400,7 @@
   },
   "tastingbasic": {
    "benefits": "Apprenez les bases de la dégustation de café : reconnaître l'arôme, l'acidité et l'arrière-goût.",
-   "funfact": "Notre Peru Single Origin et notre House Blend figurent tous deux dans cette dégustation.",
+   "funfact": "Nos grains de spécialité changent régulièrement : vous dégustez ceux que nous avons en stock.",
    "aftercare": "Aucun soin nécessaire — n'hésitez pas à savourer une autre tasse ensuite."
   },
   "tastingadvanced": {
@@ -1563,6 +1569,12 @@
      "Fill Me Micro Infusie Treatment",
      "Fill Me Micro Infusion Treatment",
      "Nettoyant, tonique, Fill Me Serum, masque, masque LED & protection UV.",
+     null
+    ],
+    [
+     "Guinot Équilibre Pureté",
+     "Guinot Équilibre Pureté",
+     "Soin purifiant pour les imperfections, points noirs et pores dilatés.",
      null
     ],
     [

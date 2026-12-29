@@ -1291,7 +1291,7 @@
       if (isIced){
         const list = BEVERAGES.coffeeIced[state.caffeine];
         const bev = pickRandom(list);
-        drink = { name: bev.name, origin:null, notes: bev.notes||null };
+        drink = { name: bev.name, origin:null, notes: bev.notes||null, coffee:true };
       } else {
         // "Geen melk" must only ever surface black/slow-brew coffees; a milk
         // choice must only ever surface milk-based coffees — no more mismatches.
@@ -1299,9 +1299,8 @@
         let list = fullList.filter(b => wantsMilk ? b.style === "milk" : b.style !== "milk");
         if (!list.length) list = fullList; // safety net if a filter ever empties the pool
         const bev = pickRandom(list);
-        const pool = COFFEE_ORIGINS.filter(o => o.decaf === (state.caffeine==="decaf"));
-        const origin = pool.length ? pickRandom(pool) : pickRandom(COFFEE_ORIGINS);
-        drink = { name: bev.name, origin: origin.name, notes: origin.notes };
+        // v258: geen vaste bonen of blend meer in de naam (de specialty koffie wisselt naargelang de voorraad)
+        drink = { name: bev.name, origin:null, notes:null, coffee:true };
       }
     } else if (state.category === "matcha"){
       // Matcha is always a latte (with milk); hot (optionally with white
@@ -1460,8 +1459,8 @@
       drinkFull = drinkDef.name[state.lang];
       drinkNotes = null;
     } else {
-      drinkFull = m.drink.origin ? [m.drink.origin, trName(m.drink.name, state.lang)].join(" — ") : trName(m.drink.name, state.lang);
-      drinkNotes = trName(m.drink.notes, state.lang);
+      drinkFull = trName(m.drink.name, state.lang);   // v258: oude opgeslagen keuzes met een bonennaam tonen enkel de drank
+      drinkNotes = m.drink.origin ? null : trName(m.drink.notes, state.lang);
     }
 
     const milkLabel = m.milkId && m.milkId !== "none" ? t(`milk.${m.milkId}`, state.lang) : null;
@@ -1477,6 +1476,7 @@
           <div class="result-row__label">${t("drink_label", state.lang)}</div>
           <div class="result-row__value">${drinkFull}</div>
           ${drinkNotes ? `<div class="result-row__notes">${drinkNotes}</div>` : ""}
+          ${!m.isKid && m.drink && m.drink.coffee ? `<div class="result-row__notes">${t("drink_beans_note", state.lang)}</div>` : ""}
           ${customLine ? `<div class="result-row__notes">${t("with_label", state.lang)}${state.lang === "fr" ? "\u00a0:" : ":"} ${customLine}</div>` : ""}
           ${drinkPhotoHtml}
         </div>
@@ -1505,7 +1505,7 @@
       const d = KIDS_DRINKS.find(x => x.id === m.drinkId) || KIDS_DRINKS[0];
       return d.name[state.lang];
     }
-    return m.drink.origin ? [m.drink.origin, trName(m.drink.name, state.lang)].join(" — ") : trName(m.drink.name, state.lang);
+    return trName(m.drink.name, state.lang);
   }
 
   function slotsText(){
@@ -4283,7 +4283,7 @@
       const ql = m.quick ? quickLabels(m) : null;
       const drinkFull = ql ? ql.drink : m.isKid
         ? (KIDS_DRINKS.find(d => d.id === m.drinkId) || KIDS_DRINKS[0]).name[state.lang]
-        : (!m.drink ? "" : (m.drink.origin ? [m.drink.origin, trName(m.drink.name, state.lang)].join(" — ") : trName(m.drink.name, state.lang)));
+        : (!m.drink ? "" : trName(m.drink.name, state.lang));
       const pad = 44;
       let y = H - BOTTOM - 300;
 

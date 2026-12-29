@@ -1206,8 +1206,8 @@ const TREATMENTS_CATALOG = [
     homecare:{ category:"soap", soapHint:["koffie"] },
     benefits:{ nl:"Leer de basis van koffie proeven: aroma's, zuurgraad en afdronk herkennen.",
                en:"Learn the basics of coffee tasting: recognizing aroma, acidity and aftertaste." },
-    funfact:{ nl:"Onze Peru Single Origin en House Blend komen allebei langs tijdens deze proeverij.",
-              en:"Both our Peru Single Origin and House Blend feature in this tasting." },
+    funfact:{ nl:"Onze specialty koffiebonen wisselen regelmatig: tijdens deze proeverij proef je wat er op dat moment voorradig is.",
+              en:"Our specialty coffee beans change regularly: in this tasting you try what we have in stock at that moment." },
     aftercare:{ nl:"Geen nazorg nodig — geniet gerust van nog een kopje na afloop.",
                 en:"No aftercare needed — feel free to enjoy another cup afterwards." } },
 
@@ -1985,7 +1985,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v257 · 26/12/2026";
+const APP_VERSION = "v259 · 29/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
@@ -3619,11 +3619,11 @@ const GIFT_CARDS = {
    Klant: paneel 'Verjaardagskorting' op de startpagina; enkel voornaam (optioneel), e-mail, dag + maand (GEEN jaartal) en toestemming.
    De app stuurt niets zelf door: ze opent het mailprogramma met een kant-en-klaar bericht naar BOOKING_EMAIL; de klant verstuurt het zelf.
    Een Google Apps Script in het zakelijke Gmail-account verwerkt die mails, bewaart de verjaardag in een eigen agenda en mailt op de dag zelf een code.
-   Code: BD-JJMMDD-VOLGNR-II-MAC (II = initialen van de klant, MAC = 8 tekens van HMAC-SHA256(geheim, "BD2|JJMMDD|VOLGNR|II")). Geldig 21 dagen vanaf JJMMDD.
+   Code: BD-JJMMDD-VOLGNR-II-MAC (II = initialen van de klant, MAC = 8 tekens van HMAC-SHA256(geheim, "BD2|JJMMDD|VOLGNR|II")). Geldig 28 dagen vanaf JJMMDD.
    Het geheim staat NIET in de code: enkel in het script en op Sandra's gsm (#verjaardagssleutel=...). Controle + 'gebruikt' gebeurt in Klantcodes. */
 /* v243: verjaardagskorting staat eerst enkel in de voorproef (?voorproef=SLEUTEL); pas BDAY_LIVE = true na Sandra's goedkeuring */
 const BDAY_LIVE = true;   /* v251: live voor iedereen, na Sandra's goedkeuring (22/12/2026) */
-const BDAY_MAIL = "beautyandcoffeemechelen@gmail.com", BDAY_DAYS = 21, BDAY_KEY = "bc_bday_secret_v1", BDAY_LEDGER = "bc_salon_rewards_v1";
+const BDAY_MAIL = "beautyandcoffeemechelen@gmail.com", BDAY_DAYS = 28, BDAY_KEY = "bc_bday_secret_v1", BDAY_LEDGER = "bc_salon_rewards_v1";
 const BDAY_TXT = {
   nl: { err_name:"Vul je voor- en achternaam in.", err_email:"Vul een geldig e-mailadres in.", err_date:"Kies een geldige dag en maand.", err_consent:"Vink de toestemming aan om je aan te melden.", opened:"Je e-mailapp is geopend. Verstuur het bericht zelf om je aan te melden." },
   en: { err_name:"Enter your first and last name.", err_email:"Enter a valid e-mail address.", err_date:"Choose a valid day and month.", err_consent:"Tick the consent box to sign up.", opened:"Your e-mail app has opened. Send the message yourself to sign up." },
@@ -3645,7 +3645,7 @@ function bdayPanel(){
   const box = document.createElement("div"); box.className = "bday-card"; box.id = "bdayCard";
   const days = Array.from({ length:31 }, function(_, k){ return '<option value="' + (k + 1) + '">' + (k + 1) + '</option>'; }).join("");
   box.innerHTML =
-    '<p class="bday-card__intro" data-i18n="bd_intro">Jarig? Krijg 3 weken lang 10% korting op een behandeling of product naar keuze. Meld je aan en ik mail je op je verjaardag een persoonlijke code.</p>' +
+    '<p class="bday-card__intro" data-i18n="bd_intro">Jarig? Krijg 4 weken lang 15% korting op een behandeling of product naar keuze. Meld je aan en ik mail je op je verjaardag een persoonlijke code.</p>' +
     '<form id="bdForm" class="bday-card__form" novalidate>' +
     '<label class="pm-label" for="bdName" data-i18n="bd_name">Voor- en achternaam</label><input id="bdName" class="pm-input" type="text" maxlength="60" autocomplete="name" required>' +
     '<label class="pm-label" for="bdEmail" data-i18n="bd_email">E-mailadres</label><input id="bdEmail" class="pm-input" type="email" maxlength="120" autocomplete="email" inputmode="email" required>' +
@@ -3655,7 +3655,7 @@ function bdayPanel(){
     '<p class="bday-card__msg" id="bdMsg" role="status" aria-live="polite"></p>' +
     '<button type="submit" class="btn btn--primary btn--wide" data-i18n="bd_submit">Aanmelden (opent je e-mail)</button></form>' +
     '<p class="bday-card__note" data-i18n="bd_note">Je e-mailapp opent met een kant-en-klaar bericht: jij verstuurt het zelf. Je krijgt een bevestiging.</p>' +
-    '<details class="bday-terms"><summary data-i18n="bd_terms_title">Voorwaarden</summary><ul><li data-i18n="bd_terms1">10% korting op één behandeling of één product naar keuze, tijdens één afspraak of aankoop.</li><li data-i18n="bd_terms2">Je code is 3 weken geldig vanaf je verjaardag (de einddatum staat in je mail) en kan één keer gebruikt worden.</li><li data-i18n="bd_terms3">De code is persoonlijk en niet overdraagbaar. De initialen op de code moeten bij je naam passen.</li><li data-i18n="bd_terms4">Niet te combineren met andere acties, kortingen of voordeelbonnen: je kiest zelf het voordeligste. Niet geldig op de aankoop van cadeaubonnen.</li><li data-i18n="bd_terms5">Niet omwisselbaar voor geld. Een verlopen of gebruikte code wordt niet verlengd of vervangen.</li><li data-i18n="bd_terms6">Meld je aan vóór je verjaardag, vanaf het e-mailadres dat je invult. Is je verjaardag dit jaar al voorbij, dan krijg je je eerste code volgend jaar.</li><li data-i18n="bd_terms7">Geen mail meer? Antwoord op een verjaardagsmail met STOP als eerste regel en ik wis je gegevens.</li></ul></details>';
+    '<details class="bday-terms"><summary data-i18n="bd_terms_title">Voorwaarden</summary><ul><li data-i18n="bd_terms1">15% korting op één behandeling of één product naar keuze, tijdens één afspraak of aankoop.</li><li data-i18n="bd_terms2">Je code is 4 weken geldig vanaf je verjaardag (de einddatum staat in je mail) en kan één keer gebruikt worden.</li><li data-i18n="bd_terms3">De code is persoonlijk en niet overdraagbaar. De initialen op de code moeten bij je naam passen.</li><li data-i18n="bd_terms4">Niet te combineren met andere acties, kortingen of voordeelbonnen: je kiest zelf het voordeligste. Niet geldig op de aankoop van cadeaubonnen.</li><li data-i18n="bd_terms5">Niet omwisselbaar voor geld. Een verlopen of gebruikte code wordt niet verlengd of vervangen.</li><li data-i18n="bd_terms6">Meld je aan vóór je verjaardag, vanaf het e-mailadres dat je invult. Is je verjaardag dit jaar al voorbij, dan krijg je je eerste code volgend jaar.</li><li data-i18n="bd_terms7">Geen mail meer? Antwoord op een verjaardagsmail met STOP als eerste regel en ik wis je gegevens.</li></ul></details>';
   setTimeout(function(){
     bdayFillMonths();
     new MutationObserver(bdayFillMonths).observe(document.documentElement, { attributes:true, attributeFilter:["lang"] });
@@ -3730,7 +3730,7 @@ document.addEventListener("click", async function(ev){
   if (r.state === "used"){ out.innerHTML = "<p>⚠️ Al gebruikt op " + esc2(fmt(new Date(r.used))) + ".</p>"; return; }
   if (r.state === "early"){ out.innerHTML = "<p>⏳ Deze code geldt pas vanaf " + esc2(fmt(r.from)) + ".</p>"; return; }
   if (r.state === "late"){ out.innerHTML = "<p>⌛ Verlopen op " + esc2(fmt(r.until)) + ".</p>"; return; }
-  out.innerHTML = '<div class="gauge-detail"><p><b>🎂 Verjaardagskorting: 10%</b></p><p>Initialen op de code: <b>' + esc2(r.ini) + '</b>. Vraag naar de naam en controleer ze.</p><p class="ingr-muted">Geldig van ' + esc2(fmt(r.from)) + " tot en met " + esc2(fmt(r.until)) + '. Werkt één keer.</p><div class="shop-actions"><button type="button" class="chip chip--sm" data-bd="use" data-key="' + esc2(r.key) + '">✓ Korting toegepast: markeer als gebruikt</button></div></div>';
+  out.innerHTML = '<div class="gauge-detail"><p><b>🎂 Verjaardagskorting: 15%</b></p><p>Initialen op de code: <b>' + esc2(r.ini) + '</b>. Vraag naar de naam en controleer ze.</p><p class="ingr-muted">Geldig van ' + esc2(fmt(r.from)) + " tot en met " + esc2(fmt(r.until)) + '. Werkt één keer.</p><div class="shop-actions"><button type="button" class="chip chip--sm" data-bd="use" data-key="' + esc2(r.key) + '">✓ Korting toegepast: markeer als gebruikt</button></div></div>';
 }, true);
 /* v248: verjaardagscode SCANNEN. Klant: de link in het mailtje (#bd=CODE) toont een grote QR met de code (lokaal getekend, geen externe dienst).
    Sandra: in Klantcodes de knop 'Scan code' (camera) vult het veld en start meteen de controle. Beide enkel in de voorproef zolang BDAY_LIVE false is. */
@@ -3759,7 +3759,7 @@ function bdxClean(s){ return String(s || "").toUpperCase().replace(/\s+/g, ""); 
 async function bdxShowQr(code){
   const old = document.getElementById("bdxQr"); if (old) old.remove();
   const ov = document.createElement("div"); ov.id = "bdxQr"; ov.className = "bdx-ov";
-  ov.innerHTML = '<div class="bdx-card"><h3>🎂 Jouw verjaardagskorting: 10%</h3><canvas id="bdxCanvas" width="320" height="320" aria-label="QR-code"></canvas>' +
+  ov.innerHTML = '<div class="bdx-card"><h3>🎂 Jouw verjaardagskorting: 15%</h3><canvas id="bdxCanvas" width="320" height="320" aria-label="QR-code"></canvas>' +
     '<p class="bdx-code"></p><p>Toon deze code aan de kassa in de salon. Ze wordt gescand en werkt één keer.</p><button type="button" class="btn btn--primary btn--sm" data-bdx="close">Sluiten</button></div>';
   ov.querySelector(".bdx-code").textContent = code; document.body.appendChild(ov);
   const ok = await bdxLoad("assets/lib/qr-encoder.js", function(){ return !!window.BCQRCode; });
