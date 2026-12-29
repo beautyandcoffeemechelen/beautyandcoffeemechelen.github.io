@@ -4770,9 +4770,10 @@
           }
           return q;
         }).filter(p => p.title && p.url);
+        const same = ((typeof UX_STABLE_LIVE !== "undefined" && UX_STABLE_LIVE === true) || accPrevOk()) && news.posts && JSON.stringify(news.posts) === JSON.stringify(posts) && !news.offline;
         news.posts = posts; news.offline = false;
         try { localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), posts })); } catch(e){}
-        renderNewsCard();
+        if (!same) renderNewsCard();   // v263: geen herteken (en dus geen verspringen) als er niets nieuws is
       })
       .catch(err => {
         if (news.posts && news.posts.length){ news.offline = !navigator.onLine; renderNewsCard(); }
@@ -8982,6 +8983,8 @@
   if ("serviceWorker" in navigator){
     window.addEventListener("load", () => {
       let hadController = !!navigator.serviceWorker.controller;
+      let touched = false;   // v263: heeft de klant al gescrold of getikt?
+      ["touchstart", "pointerdown", "wheel", "keydown", "scroll"].forEach(ev => window.addEventListener(ev, () => { touched = true; }, { passive:true, once:true }));
       navigator.serviceWorker.register("sw.js", { updateViaCache:"none" }).then(reg => {
         reg.update().catch(()=>{});
         document.addEventListener("visibilitychange", () => {
@@ -8991,7 +8994,9 @@
       navigator.serviceWorker.addEventListener("controllerchange", () => {
         if (!hadController){ hadController = true; return; }   // very first install: nothing old to replace
         const current = history[history.length - 1];
-        if (current === "welcome") window.location.reload();
+        const stable = (typeof UX_STABLE_LIVE !== "undefined" && UX_STABLE_LIVE === true) || accPrevOk();
+        const busy = stable && (touched || (window.scrollY || 0) > 5);   // v263: nooit midden in het scrollen of tikken herladen
+        if (current === "welcome" && !busy) window.location.reload();
         else { const b = $("#updateBanner"); if (b) b.hidden = false; }
       });
     });

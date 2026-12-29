@@ -436,6 +436,8 @@ const GOOGLE_REVIEWS_ALL = {
 ]
 };
 const GOOGLE_REVIEWS_ROTATE_LIVE = false;
+const UX_STABLE_LIVE = false;   // v263: minder verspringen (geen herlaad na scrollen, geen nieuws-herteken); op true zetten na goedkeuring van Sandra
+
 
 /* ============================================================
    NAME TRANSLATIONS — treatment, product, soap and drink names.
@@ -2250,7 +2252,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v262 · 29/12/2026";
+const APP_VERSION = "v263 · 29/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
