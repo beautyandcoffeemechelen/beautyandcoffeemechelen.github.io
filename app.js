@@ -4492,7 +4492,18 @@
   function renderReviewsCard(){
     const card = $("#reviewsCard"), body = $("#reviewsBody");
     if (!card || !body || typeof GOOGLE_REVIEWS === "undefined" || !GOOGLE_REVIEWS.items.length){ if (card) card.hidden = true; return; }
-    const lang = state.lang, G = GOOGLE_REVIEWS;
+    const lang = state.lang;
+    const rotate = typeof GOOGLE_REVIEWS_ALL !== "undefined" && (GOOGLE_REVIEWS_ROTATE_LIVE === true || accPrevOk());
+    let G = GOOGLE_REVIEWS;
+    if (rotate){
+      if (!state.reviewPick){
+        const pool = GOOGLE_REVIEWS_ALL.items.slice();
+        for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+        state.reviewPick = pool.slice(0, 3);
+      }
+      G = Object.assign({}, GOOGLE_REVIEWS, { rating: GOOGLE_REVIEWS_ALL.rating, count: GOOGLE_REVIEWS_ALL.count, items: state.reviewPick });
+    }
+    const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
     const stars = n => "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n);
     const rating = lang === "en" ? G.rating.toFixed(1) : G.rating.toFixed(1).replace(".", ",");
     body.innerHTML = `
@@ -4502,8 +4513,8 @@
         ${G.items.map(r => `
           <figure class="review-quote">
             <div class="review-quote__stars" aria-label="${r.stars}/5">${stars(r.stars)}</div>
-            <blockquote>“${r.text}”</blockquote>
-            <figcaption>— ${r.name}${r.topic ? ` · <span>${r.topic}</span>` : ""}</figcaption>
+            ${r.text ? `<blockquote>“${rotate ? esc(r.text) : r.text}”</blockquote>` : ""}
+            <figcaption>— ${r.name}${r.topic ? ` · <span>${r.topic}</span>` : ""}${r.lang === "en" ? " · <span>English</span>" : ""}</figcaption>
           </figure>`).join("")}
       </div>
       <p class="reviews-card__note">${t("reviews_selection", lang)}${lang !== "nl" ? " " + t("reviews_original_lang", lang) : ""}</p>

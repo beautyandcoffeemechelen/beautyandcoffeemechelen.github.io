@@ -172,6 +172,271 @@ const GOOGLE_REVIEWS = {
   ]
 };
 
+/* v260: alle Google-reviews (letterlijk, namen als initialen). Enkel zichtbaar in de voorproef tot Sandra goedkeurt; dan 3 willekeurige per bezoek. */
+const GOOGLE_REVIEWS_ALL = {
+  rating: 5.0, count: 44, asOf: "2026-12-29",
+  items: [
+ {
+  "name": "A.S.",
+  "stars": 5,
+  "topic": "Make-up",
+  "text": "Was heel mooi en natuurlijk gedaan"
+ },
+ {
+  "name": "L.G.",
+  "stars": 5,
+  "topic": "Massage",
+  "text": "Everything felt relaxing and soothing , I would definitely go again !",
+  "lang": "en"
+ },
+ {
+  "name": "K.L.",
+  "stars": 5,
+  "topic": "Make-up",
+  "text": "Sandra is superlief en goed in haar vak. Mijn make-up zag er fantastisch uit en het opgestoken haar erbij maakte het helemaal af!"
+ },
+ {
+  "name": "F.D.",
+  "stars": 5,
+  "topic": "Wimper- en wenkbrauwbehandeling",
+  "text": "Van de koffie heb ik nog niet kunnen proeven. Wel heel tevreden over mijn lashlift!\nSandra is een aangename dame!"
+ },
+ {
+  "name": "F.",
+  "stars": 5,
+  "topic": "Make-up en massage",
+  "text": "Ik kreeg een make-up sessie met gezichtsmassage bij Beauty & Coffee cadeau van een vriendin. Ik gebruik zelf zelden make-up en nu kreeg ik een feestelijke look! De gezichtsmassage vooraf was zalig. Sandra gaat heel nauwkeurig en hygiënisch te werk; make-up en kwastjes werden steeds direct na gebruik ontsmet. De make-up werd met veel aandacht aangebracht en ik was verrast over de kleurcombinaties. De koffie was echt de kers op de taart; melk perfect romig opgeschuimd & compleet met latte art 👌"
+ },
+ {
+  "name": "S.V.",
+  "stars": 5,
+  "topic": "Make-up",
+  "text": "Thank you Sandra for the amazing makeup. I was feeling confident with my outlook. My friends and family loved it too. It was a beautiful experience with you.\nEveryone's eyes were at me, thanks to your makeup",
+  "lang": "en"
+ },
+ {
+  "name": "N.R.",
+  "stars": 5,
+  "topic": "Make-up",
+  "text": "Ik ben iemand die nooit make up draagt. Sandra nam de tijd om me stap voor stap overal door te nemen terwijl ze de make up aanbracht. Ze gaf me tips die ik nog steeds toepas wanneer ik mezelf opmaak. Een echte aanrader!"
+ },
+ {
+  "name": "S.M.",
+  "stars": 5,
+  "topic": "Teambuilding",
+  "text": "Mijn collega’s en ik hebben genoten van onze teambuilding bij Sandra. We kozen voor een pakket op maat. Sandra gaf ons professioneel advies, met veel enthousiasme en aandacht. Ook de heerlijke, huisbereide hapjes en zoetigheden waren een absolute meerwaarde. Een fijne, ontspannen ervaring!"
+ },
+ {
+  "name": "D.R.",
+  "stars": 5,
+  "topic": "Gelaatsverzorging & pedicure",
+  "text": "Van een heel ontspannende, zalige gelaatsverzorging en pedicure genoten."
+ },
+ {
+  "name": "A.H.",
+  "stars": 5,
+  "topic": "Teambuilding",
+  "text": "Mijn collega’s en ik werden vanmiddag 2u lang verwend bij Sandra tijdens onze teambuilding.\nWe kozen voor een op maat pakket met facial en touch of make up.\nBewonderenswaardig was Sandra haar kennis van zaken aangevuld met enorme dosis enthousiasme en inzet. De ovenverse en hoofdzakelijk huisbereide hapjes en zoetigheden waren subliem! Bedankt ❤️"
+ },
+ {
+  "name": "G.P.",
+  "stars": 5,
+  "topic": "Pedicure",
+  "text": "Zeer tevreden van de pedicure behandeling. En ook een toffe dame en leuke gesprek tijdens de behandeling."
+ },
+ {
+  "name": "D.",
+  "stars": 5,
+  "topic": "",
+  "text": ""
+ },
+ {
+  "name": "S.V.",
+  "stars": 5,
+  "topic": "Pedicure",
+  "text": "Een heerlijke ervaring! Hier staat ontspanning en genot echt centraal. De behandeling werd met veel aandacht en zorg uitgevoerd, en er werd uiterst secuur gewerkt. Zalige voetmassage!"
+ },
+ {
+  "name": "K.T.",
+  "stars": 5,
+  "topic": "Pedicure",
+  "text": "Heel goede pedicure gehad met een leuke babbel"
+ },
+ {
+  "name": "N.V.",
+  "stars": 5,
+  "topic": "Massage",
+  "text": "Aangename kennismaking en genoten van de massage. Een aanrader."
+ },
+ {
+  "name": "I.V.U.",
+  "stars": 5,
+  "topic": "Gelaatsverzorging & massage",
+  "text": "Zoals altijd genoten van de gelaatsverzorging en massage. Dankjewel voor de goede zorgen en lekker Chai latte erbij ☺️."
+ },
+ {
+  "name": "K.D.",
+  "stars": 5,
+  "topic": "Wenkbrauwen",
+  "text": "Om de 6 weken ga ik bij Sandra langs en steeds een piekfijn resultaat! De heerlijke Caramel Latte was een perfecte bonus."
+ },
+ {
+  "name": "W.V.",
+  "stars": 5,
+  "topic": "Gelaatsverzorging",
+  "text": "Een geweldige goede koffie, met een luchtig laagje schuim en een perfect hartje ❤️\nLatte met sojamelk en caramelhoning.\nPumkin spice met havermelk\nLove in a coffee ❤️❤️\nIk heb bij Sandra een gezichtsbehandeling gedaan. Ze heeft alles heel duidelijk uitgelegd en de stappen tussendoor ook. Ze hield ook rekening met de noden van mijn huid. Super tevreden, de volgende afspraak is reeds gepland 😊\nIk raad het zeker aan!"
+ },
+ {
+  "name": "J.O.",
+  "stars": 5,
+  "topic": "",
+  "text": "Very friendly and inviting! Always professional and the prices are good. Loved the results! Already have my next appointment",
+  "lang": "en"
+ },
+ {
+  "name": "H.P.",
+  "stars": 5,
+  "topic": "Matcha",
+  "text": "Een warme ontvangst, gisteren en ook vandaag. Super de super allereerste matcha latte genoten. Heerlijk en mooi!"
+ },
+ {
+  "name": "I.V.",
+  "stars": 5,
+  "topic": "Koffie",
+  "text": "Omdat Sandra voor barista aan het studeren is, kunnen buren bij haar een koffietje komen halen en kan zij oefenen. Heerlijke koffie en een toffe mevrouw"
+ },
+ {
+  "name": "P.L.",
+  "stars": 5,
+  "topic": "Koffie",
+  "text": "Loved the cappuccino! Perfect foam and smooth taste. Just the right balance.",
+  "lang": "en"
+ },
+ {
+  "name": "L.S.",
+  "stars": 5,
+  "topic": "",
+  "text": ""
+ },
+ {
+  "name": "E.O.",
+  "stars": 5,
+  "topic": "Matcha",
+  "text": "Lekker!!!"
+ },
+ {
+  "name": "L.V.H.",
+  "stars": 5,
+  "topic": "",
+  "text": ""
+ },
+ {
+  "name": "V.V.",
+  "stars": 5,
+  "topic": "",
+  "text": "Even wat zon, of toch in mijn tas 🥰🤩🌞"
+ },
+ {
+  "name": "W.W.",
+  "stars": 5,
+  "topic": "Koffie",
+  "text": "Very much worth the detour. I honestly don't drink coffee anywhere but here. Thank you!",
+  "lang": "en"
+ },
+ {
+  "name": "M.V.",
+  "stars": 5,
+  "topic": "Pedicure",
+  "text": "Zeer professionele werkwijze en aangename ervaring. Vakkundig uitgelegd op voorhand, ook tijdens de behandeling uitleg gekregen. Echte aanrader voor pedicure in mijn geval."
+ },
+ {
+  "name": "T.D.",
+  "stars": 5,
+  "topic": "Pedicure",
+  "text": ""
+ },
+ {
+  "name": "J.J.V.",
+  "stars": 5,
+  "topic": "Matcha",
+  "text": "Zeer vriendelijk en lekkere Matcha"
+ },
+ {
+  "name": "D.D.S.",
+  "stars": 5,
+  "topic": "Matcha",
+  "text": "Zeer lekkere matcha latte gedronken vandaag. Wat fijn dat er keuze is tussen zoveel melksoorten.\n\nOok voor verschillende beautybehandelingen hier al een tevreden klant geweest."
+ },
+ {
+  "name": "K.D.",
+  "stars": 4,
+  "topic": "",
+  "text": "De eerste koffie is een lekker mix van pumpkin Spice en Coconut-melk. Lekker samenhang van beide smaken waarbij de ene niet overheerst op de andere.\nDe tweede koffie heeft een hazelnoottoets en komt ook verfijnd door qua smaak.\nEnkel de temperatuur mag warmer, maar dat is mogelijk een voorkeur."
+ },
+ {
+  "name": "A.B.",
+  "stars": 5,
+  "topic": "",
+  "text": "Lekkere latté!❤️ Dankjewel Sandra!"
+ },
+ {
+  "name": "C.T.",
+  "stars": 5,
+  "topic": "",
+  "text": "Super lekkere koffie! Een van de beste die we gehad hebben."
+ },
+ {
+  "name": "K.V.",
+  "stars": 5,
+  "topic": "",
+  "text": "Lekkere koffie en goede service"
+ },
+ {
+  "name": "I.C.",
+  "stars": 5,
+  "topic": "",
+  "text": "Vriendelijk onthaal en top service : ik werd goed onthaald met een 'speciality coffee' van Sandra en in de watten gelegd met een deugddoend en relaxerende gezichtsverzorging. Zeker een aanrader 👍"
+ },
+ {
+  "name": "Y.O.",
+  "stars": 5,
+  "topic": "",
+  "text": "Ik ben al bij Sandra geweest voor een lash lift en ook voor een gezichtsverzorging, en ik ben elke keer supertevreden buiten gegaan. Ze doet dat echt erg nauwkeurig en met veel zorg.\n\nSandra is ook gewoon een heel lieve, gezellige vrouw waarbij je je meteen op je gemak voelt. En de koffie is trouwens ook echt heel lekker 😉\n\nBedankt & tot binnenkort!"
+ },
+ {
+  "name": "R.V.",
+  "stars": 5,
+  "topic": "",
+  "text": "Overheerlijke cappucino met amandelmelk !!!"
+ },
+ {
+  "name": "M.D.",
+  "stars": 5,
+  "topic": "",
+  "text": "Ik mocht bij Sandra langsgaan voor een koffieproeverij zodat ze haar latte art kon oefenen voor haar examen de volgende dag.\nIk werd heel hartelijk ontvangen en kreeg 2 heerlijke cappuccino's met nog een lekkere koffiekoek als extra, alsook een uitgebreide uitleg over de koffie en de verschillende smaken koemelk en plantaardige melk.\nDe latte art dient nog verder geoefend te worden, maar de smaak zit alvast goed.\nIk ben een tevreden klant."
+ },
+ {
+  "name": "H.B.",
+  "stars": 4,
+  "topic": "",
+  "text": "Fijne koffie en een gezellige babbel"
+ },
+ {
+  "name": "E.W.",
+  "stars": 5,
+  "topic": "",
+  "text": ""
+ },
+ {
+  "name": "C.T.",
+  "stars": 5,
+  "topic": "",
+  "text": ""
+ }
+]
+};
+const GOOGLE_REVIEWS_ROTATE_LIVE = false;
+
 /* ============================================================
    NAME TRANSLATIONS — treatment, product, soap and drink names.
    The original name (as used in the salon) stays the key and is
@@ -1985,7 +2250,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v259 · 29/12/2026";
+const APP_VERSION = "v262 · 29/12/2026";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".
