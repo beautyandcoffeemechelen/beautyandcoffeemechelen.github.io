@@ -7111,6 +7111,7 @@
         <button type="button" class="btn btn--sm btn--outline" data-inv="backup">💾 ${t("inv_backup", L)}</button>
         ${actSalon() ? `<button type="button" class="btn btn--sm btn--outline" data-action="open-acc">📒 Naar boekhouding</button>` : ""}
         <label class="btn btn--sm btn--ghost inv-restore">↩️ ${t("inv_restore", L)}<input type="file" accept="application/json,.json" id="invRestore" hidden></label>
+        ${actSalon() ? `<label class="btn btn--sm btn--outline inv-restore">💶 Aankoopprijzen toevoegen<input type="file" accept="application/json,.json" id="invPrices" hidden></label><p class="ingr-muted">Voegt aankoopprijzen (excl. btw) en gebruiken per verpakking toe uit een bestand van Claude. Niets wordt overschreven wat je al zelf invulde.</p>` : ""}
       </div>`;
     return html;
   }
@@ -7147,6 +7148,29 @@
     invFilter();
     const sel = $("#invTreat"); if (sel) sel.addEventListener("change", () => { ingr.invTreat = sel.value; invQuickRender(); });
     invQuickRender();
+    const pf = $("#invPrices"); if (pf) pf.addEventListener("change", () => {   // v265: prijzen samenvoegen zonder iets te overschrijven
+      const f = pf.files && pf.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        try {
+          const b = JSON.parse(rd.result);
+          if (!b || b.app !== "beauty-coffee-prices" || !b.inv) throw new Error("bad");
+          const x = invData(); let added = 0, kept = 0, per = 0;
+          Object.keys(b.inv).forEach(id => {
+            if (!SALON_PRODUCTS[id]) return;
+            const s = b.inv[id], r = x.p[id] || (x.p[id] = { n:0, per:1, left:null, sold:0 });
+            if (!(r.buy > 0) && s.buy > 0){ r.buy = Number(s.buy); r.vat = s.vat != null ? Number(s.vat) : 21; added++; } else if (r.buy > 0) kept++;
+            if (s.per >= 1 && !(r.per > 1)){ r.per = Math.round(s.per); per++; }
+          });
+          invSave(x);
+          let hc = 0;
+          if (b.hcost){ const ax = accLoad(); Object.keys(b.hcost).forEach(k => { if (ax.health.cost[k] === undefined && b.hcost[k] >= 0){ ax.health.cost[k] = Number(b.hcost[k]); hc++; } }); if (hc) accSave(); }
+          showToast(added + " prijzen toegevoegd, " + kept + " eigen prijzen behouden, " + per + "× gebruiken per verpakking" + (hc ? ", " + hc + " materiaalkosten" : "") + ".");
+          renderIngredients();
+        } catch(e){ showToast("Dit bestand past niet (verwacht: aankoopprijzen van Claude)."); }
+      };
+      rd.readAsText(f);
+    });
     const rf = $("#invRestore"); if (rf) rf.addEventListener("change", () => {
       const f = rf.files && rf.files[0]; if (!f) return;
       const rd = new FileReader();
