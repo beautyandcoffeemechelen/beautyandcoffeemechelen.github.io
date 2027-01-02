@@ -435,6 +435,28 @@ const GOOGLE_REVIEWS_ALL = {
  }
 ]
 };
+const PROF_CARD_LIVE = false;   // erkend lid Beauty Federatie: eerst enkel voorproef (v266, 02/01/2027)
+const GIFT_NOTE_LIVE = false;   // boodschap op de cadeaubon zichtbaar voor de ontvanger: eerst enkel voorproef (v267)
+/* v267: erkenningen, diploma's en getuigschriften (geen volledige naam, geen registratie- of certificaatnummers). Enkel voorproef tot PROF_CARD_LIVE true is. */
+const PROF_CREDS = [
+  { t:{ nl:"Erkend lid van beroepsfederaties", en:"Recognised member of professional federations" }, items:[
+    { n:{ nl:"Belgische Beauty Federatie", en:"Belgian Beauty Federation" }, w:{ nl:"Erkend lid · geldig tot februari 2028", en:"Recognised member · valid until February 2028" }, url:"https://www.beautyfed.be" },
+    { n:{ nl:"Belgische Massage Federatie", en:"Belgian Massage Federation" }, w:{ nl:"Erkend lid · geldig tot mei 2027", en:"Recognised member · valid until May 2027" }, url:"https://www.massagefed.be/" } ] },
+  { t:{ nl:"Schoonheidsverzorging & visagie", en:"Beauty care & make-up" }, items:[
+    { n:{ nl:"Getuigschrift Ondernemerschapstraject Beroepskennis Schoonheidsspecialist(e)", en:"Certificate entrepreneurship track professional knowledge, beautician" }, w:{ nl:"Syntra Antwerpen & Vlaams-Brabant · 2026", en:"Syntra Antwerp & Flemish Brabant · 2026" } },
+    { n:{ nl:"Diploma Visagie (allround) – MUA", en:"Diploma Make-up (all-round) – MUA" }, w:{ nl:"Centrum voor Afstandsonderwijs · 2021", en:"Centre for Distance Education · 2021" } },
+    { n:{ nl:"Certificaat Visagie (basis)", en:"Certificate Make-up (basic)" }, w:{ nl:"Wellness Academie · 2019", en:"Wellness Academie · 2019" } } ] },
+  { t:{ nl:"Wenkbrauwen", en:"Brows" }, items:[
+    { n:{ nl:"Diploma HD Brow Sculpting", en:"Diploma HD Brow Sculpting" }, w:{ nl:"Centrum voor Avondonderwijs · 2025", en:"Centre for Evening Education · 2025" } },
+    { n:{ nl:"Getuigschrift Wenkbrauwstylist", en:"Certificate Brow Stylist" }, w:{ nl:"Centrum voor Avondonderwijs · 2025", en:"Centre for Evening Education · 2025" } },
+    { n:{ nl:"Diploma Threading", en:"Diploma Threading" }, w:{ nl:"Centrum voor Avondonderwijs · 2025", en:"Centre for Evening Education · 2025" } } ] },
+  { t:{ nl:"Massage", en:"Massage" }, items:[
+    { n:{ nl:"Diploma Afslankingsmassage", en:"Diploma Slimming massage" }, w:{ nl:"Centrum voor Avondonderwijs · 2026", en:"Centre for Evening Education · 2026" } },
+    { n:{ nl:"Vormingsattest Cuppingmassage: Basis (7 uur)", en:"Training certificate Cupping massage: Basic (7 hours)" }, w:{ nl:"Syntra Bizz · 2026", en:"Syntra Bizz · 2026" } } ] },
+  { t:{ nl:"Barista", en:"Barista" }, items:[
+    { n:{ nl:"CSP Barista Skills – Foundation", en:"CSP Barista Skills – Foundation" }, w:{ nl:"Specialty Coffee Association · 2025", en:"Specialty Coffee Association · 2025" } },
+    { n:{ nl:"CSP Barista Skills – Intermediate", en:"CSP Barista Skills – Intermediate" }, w:{ nl:"Specialty Coffee Association · 2026", en:"Specialty Coffee Association · 2026" } } ] }
+];
 const GOOGLE_REVIEWS_ROTATE_LIVE = true;   // live sinds v264 (Sandra 29/12/2026)
 const UX_STABLE_LIVE = true;   // v263: minder verspringen (geen herlaad na scrollen, geen nieuws-herteken); op true zetten na goedkeuring van Sandra
 
@@ -2252,7 +2274,7 @@ const BOOKING_SLOTS = [
    CACHE_NAME in sw.js too).
    SOCIAL_LINKS: leave a link "" to hide that button.
    ============================================================ */
-const APP_VERSION = "v265 · 31/12/2026";
+const APP_VERSION = "v268 · 02/01/2027";
 /* Newsletter: paste the address of the newsletter page on the WordPress
    site (the page with the Subscribe block), e.g.
    "https://sanmakeupstudio.wordpress.com/nieuwsbrief/".

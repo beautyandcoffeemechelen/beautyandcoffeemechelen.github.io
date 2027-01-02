@@ -121,6 +121,7 @@
     if (typeof renderPreviewBar === "function") renderPreviewBar();
     if (typeof news !== "undefined" && news.posts) renderNewsCard();
     renderReviewsCard();
+    renderProfCard();
   }
 
   function setLang(lang){
@@ -4489,6 +4490,14 @@
     try { const url = new URL(u); return url.protocol === "https:" ? url.href : ""; } catch(e){ return ""; }
   }
   /* ---------------- Google reviews ("Wat klanten zeggen") ---------------- */
+  function renderProfCard(){
+    const c = $("#profCard"); if (!c) return;
+    c.hidden = !(PROF_CARD_LIVE === true || accPrevOk());
+    const box = $("#profCreds"); if (!box || c.hidden || typeof PROF_CREDS === "undefined") return;
+    const L = state.lang === "en" ? "en" : "nl";
+    box.innerHTML = PROF_CREDS.map((g, i) => `<details${i === 0 ? " open" : ""}><summary>${esc(g.t[L])}</summary><ul>${g.items.map(it => `<li><b>${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.n[L])}</a>` : esc(it.n[L])}</b><br>${esc(it.w[L])}</li>`).join("")}</ul></details>`).join("");
+  }
+
   function renderReviewsCard(){
     const card = $("#reviewsCard"), body = $("#reviewsBody");
     if (!card || !body || typeof GOOGLE_REVIEWS === "undefined" || !GOOGLE_REVIEWS.items.length){ if (card) card.hidden = true; return; }
@@ -6169,7 +6178,7 @@
     if (gift.publishing) return false;
     gift.publishing = true;
     const r = giftReg(), out = { v:1, u: new Date().toISOString(), b:{} };
-    for (const [n, v] of Object.entries(r.v)) out.b[await giftHash(n, v.s)] = { a: v.a, b: Math.max(0, giftBal(v)), valid: v.valid, rev: v.rev || 1 };
+    for (const [n, v] of Object.entries(r.v)) out.b[await giftHash(n, v.s)] = { a: v.a, b: Math.max(0, giftBal(v)), valid: v.valid, rev: v.rev || 1, ...(v.note ? { m: String(v.note).slice(0, 200) } : {}) };
     const api = `https://api.github.com/repos/${owner}/${repo}/contents/${file}`;
     const H = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" };
     let ok = false, err = "";
@@ -6195,7 +6204,7 @@
   function giftKeep(g){
     const mine = giftMine(), old = mine[g.n];
     if (old && old.rev > g.rev) return "older";
-    mine[g.n] = { s:g.s, a:g.a, b:g.b, valid:g.valid, issued:g.issued, rev:g.rev, stand:g.stand, tok:g.tok };
+    mine[g.n] = { s:g.s, a:g.a, b:g.b, valid:g.valid, issued:g.issued, rev:g.rev, stand:g.stand, tok:g.tok, ...(old && old.m ? { m:old.m } : {}) };
     giftSave(GIFT_MINE_KEY, mine);
     return old ? "updated" : "added";
   }
@@ -6215,7 +6224,7 @@
     let ch = false;
     for (const n of nums){
       const x = mine[n], rec = live.b[await giftHash(n, x.s)];
-      if (rec && (rec.rev || 0) >= (x.rev || 0)){ Object.assign(x, { a:rec.a, b:rec.b, valid:rec.valid, rev:rec.rev, stand:todayKey(), live:true }); ch = true; }
+      if (rec && (rec.rev || 0) >= (x.rev || 0)){ Object.assign(x, { a:rec.a, b:rec.b, valid:rec.valid, rev:rec.rev, stand:todayKey(), live:true, m:String(rec.m || "").slice(0, 200) }); ch = true; }
       else if (!rec && x.live){ x.live = false; ch = true; }
     }
     if (ch) giftSave(GIFT_MINE_KEY, mine);
@@ -6231,6 +6240,7 @@
         <p class="gift-card__of">${t("gift_of", L).replace("{a}", giftEuro(x.a))}</p>
         <p class="gift-card__valid">${st === "used" ? t("gift_st_used", L) : st === "expired" ? t("gift_st_expired", L).replace("{d}", advFmt(x.valid)) : t("gift_valid_until", L).replace("{d}", advFmt(x.valid))}</p>
         <p class="gift-card__stand">${x.live ? `<span class="gift-live-dot"></span> ${t("gift_live", L)}` : t("gift_stand", L).replace("{d}", advFmt(x.stand || todayKey()))}</p>
+        ${x.m && (GIFT_NOTE_LIVE === true || accPrevOk()) ? `<p class="gift-card__msg"><b>${t("gift_card_msg", L)}:</b> <i>${esc(x.m)}</i></p>` : ""}
         <p class="gift-card__terms">${t("gift_terms", L)}</p>
         <div class="gift-card__foot">Beauty &amp; Coffee · Barbarastraat 25, 2800 Mechelen · 0499 22 19 01 · ${esc(BOOKING_EMAIL)}</div>
       </div>
@@ -6363,8 +6373,9 @@
         <label class="pm-label">${t("gift_new_nr", L)}</label><input type="text" id="giftNewNr" class="pm-input" value="${giftNextNumber(r)}" inputmode="numeric">
         <label class="pm-label">${t("gift_new_amt", L)}</label><input type="text" id="giftNewAmt" class="pm-input" inputmode="decimal" placeholder="100">
         <label class="pm-label">${t("gift_new_date", L).replace("{m}", giftMonthsFor(today))}</label><input type="date" id="giftNewDate" class="pm-input" value="${today}">
-        <input type="text" id="giftNewBuyer" class="pm-input" maxlength="40" placeholder="${t("gift_new_buyer", L)}">
+        <input type="text" id="giftNewBuyer" class="pm-input" maxlength="80" placeholder="${t("gift_new_buyer", L)}">
         <input type="text" id="giftNewTo" class="pm-input" maxlength="40" placeholder="${t("gift_new_to", L)}">
+        <textarea id="giftNewNote" class="pm-input" maxlength="200" rows="3" placeholder="${t("gift_new_note", L)}"></textarea>
         <select id="giftNewPay" class="pm-input">${["transfer", "cash", "payconiq", "card"].map(p => `<option value="${p}">${t("gift_paid_" + p, L)}</option>`).join("")}</select>
         <label class="chip chip--check"><input type="checkbox" id="giftNewPaper"> ${t("gift_new_paper", L)}</label>
         <button type="button" class="btn btn--primary btn--sm" data-action="gift-create">${t("gift_new_save", L)}</button>
@@ -6380,6 +6391,10 @@
     return `<div class="gift-detail">
         <p>${t("gift_d_issued", L)} ${advFmt(v.issued)} · ${t("gift_d_valid", L)} ${advFmt(v.valid)}${v.pay ? " · " + t("gift_paid_" + v.pay, L) : ""}</p>
         ${v.buyer ? `<p>${t("gift_d_buyer", L)} ${esc(v.buyer)}</p>` : ""}
+        ${v.to ? `<p>${t("gift_d_to", L)} ${esc(v.to)}</p>` : ""}
+        <button type="button" class="btn btn--primary btn--sm" data-action="gift-pdf">${t("gift_print_btn", L)}</button>
+        ${v.note ? `<p>${t("gift_d_note", L)} <i>${esc(v.note)}</i></p>` : ""}
+        <button type="button" class="btn btn--text btn--sm" data-action="gift-note">${t("gift_note_edit_btn", L)}</button>
         ${uses ? `<ul class="gift-uses">${uses}</ul>` : `<p class="ingr-muted">${t("gift_d_nouse", L)}</p>`}
         ${st === "open" ? `<div class="gift-use">
           <input type="text" inputmode="decimal" id="giftUseAmt" class="pm-input" placeholder="${t("gift_use_amt", L).replace("{b}", giftEuro(bal))}">
@@ -6424,7 +6439,7 @@
     if (r.v[n]){ showToast(t("gift_err_exists", L).replace("{n}", n)); return; }
     if (!(a > 0)){ showToast(t("gift_err_amt", L)); return; }
     r.v[n] = { a, issued:d, valid: giftAddMonths(d, giftMonthsFor(d)), paper: !!($("#giftNewPaper") || {}).checked, s: giftSecret(),
-      buyer: (($("#giftNewBuyer") || {}).value || "").trim(), to: (($("#giftNewTo") || {}).value || "").trim(), pay: ($("#giftNewPay") || {}).value || "", note:"", rev:1, uses:[] };
+      buyer: (($("#giftNewBuyer") || {}).value || "").trim(), to: (($("#giftNewTo") || {}).value || "").trim(), pay: ($("#giftNewPay") || {}).value || "", note: (($("#giftNewNote") || {}).value || "").trim().slice(0, 200), rev:1, uses:[] };
     gift.open = n; showToast(t("gift_created", L).replace("{n}", n)); giftCommit(r);
   }
   function giftUse(){
@@ -6448,6 +6463,91 @@
       <a class="btn btn--primary btn--sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(msg)}">💬 WhatsApp</a>
       <a class="btn btn--outline btn--sm" href="mailto:?subject=${encodeURIComponent(t("gift_mail_subject_salon", L).replace("{n}", gift.open))}&body=${encodeURIComponent(msg)}">✉️ E-mail</a>
       <button type="button" class="btn btn--text btn--sm" data-gift-copy="${esc(link)}">📋 ${t("gift_copy_link", L)}</button>`;
+  }
+
+  /* v268: cadeaubon als pdf (A6 liggend, voorkant + achterkant) in Sandra's lay-out, met de QR-code van de bon. Enkel in de salonmodus. */
+  function giftLoadImg(src){ return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+  function giftWrap(ctx, text, maxW){
+    const out = [];
+    String(text).split("\n").forEach(par => {
+      let line = "";
+      par.split(/\s+/).filter(Boolean).forEach(w => { const tst = line ? line + " " + w : w; if (line && ctx.measureText(tst).width > maxW){ out.push(line); line = w; } else line = tst; });
+      out.push(line);
+    });
+    return out;
+  }
+  async function giftCardCanvases(n, v, link){
+    const W = 1748, H = 1240, FONT = '"Montserrat","Arial Black",Arial,sans-serif';
+    const logo = await giftLoadImg("assets/logo-transparent.png");
+    const mk = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.lineCap = "butt"; return [c, x]; };
+    const diag = x => { x.strokeStyle = "#000"; x.lineWidth = 30; x.beginPath(); x.moveTo(1240, -20); x.lineTo(490, 1260); x.stroke(); };
+    const drawLogo = (x, cx, cy, d) => { if (!logo) return; x.save(); x.beginPath(); x.arc(cx, cy, d / 2, 0, Math.PI * 2); x.closePath(); x.clip(); x.fillStyle = "#fff"; x.fillRect(cx - d / 2, cy - d / 2, d, d); x.drawImage(logo, cx - d / 2, cy - d / 2, d, d); x.restore(); };
+    // ---- voorkant
+    const [c1, x] = mk(); diag(x);
+    x.fillStyle = "#fff"; x.strokeStyle = "#000"; x.lineWidth = 18; x.fillRect(580, 320, 590, 570); x.strokeRect(580, 320, 590, 570);
+    const amt = "€ " + (v.a % 100 ? (v.a / 100).toFixed(2).replace(".", ",") : String(v.a / 100));
+    x.fillStyle = "#000"; x.textAlign = "center"; x.textBaseline = "middle";
+    let fs = 230; do { x.font = `800 ${fs}px ${FONT}`; fs -= 6; } while (x.measureText(amt).width > 520 && fs > 60);
+    x.fillText(amt, 875, 610);
+    if (await loadFirstScript(["assets/lib/qr-encoder.js"], () => !!window.BCQRCode)){
+      const { QRCode, ECL } = window.BCQRCode, qr = new QRCode(-1, ECL.M); qr.addData(link); qr.make();
+      const m = qr.getModuleCount(), cell = Math.floor(420 / (m + 4)), size = cell * (m + 4), ox = 1385 - size / 2, oy = 610 - size / 2;
+      x.fillStyle = "#fff"; x.fillRect(ox, oy, size, size); x.fillStyle = "#000";
+      for (let r = 0; r < m; r++) for (let q = 0; q < m; q++) if (qr.isDark(r, q)) x.fillRect(ox + (q + 2) * cell, oy + (r + 2) * cell, cell, cell);
+    }
+    drawLogo(x, 1580, 150, 200);
+    // linker tekst (leest van onder naar boven)
+    const left = ["BEAUTY & COFFEE", "CADEAUBON" + (v.buyer ? " VAN " + v.buyer.toUpperCase() : "")];
+    if (v.to) left.push("VOOR " + v.to.toUpperCase());
+    if (v.note) left.push("BOODSCHAP:", v.note.toUpperCase());
+    let f2 = 40, lines, lh;
+    do { x.font = `800 ${f2}px ${FONT}`; lines = []; left.forEach((p, i) => lines.push(...giftWrap(x, p, 800))); lh = f2 * 1.32; f2 -= 2; } while (lines.length * lh > 470 && f2 > 20);
+    x.save(); x.translate(290, 620); x.rotate(-Math.PI / 2); x.fillStyle = "#000"; x.textAlign = "center"; x.textBaseline = "middle";
+    lines.forEach((ln, i) => x.fillText(ln, 0, (i - (lines.length - 1) / 2) * lh)); x.restore();
+    // rechter tekst (leest van boven naar onder)
+    x.save(); x.translate(1668, 640); x.rotate(Math.PI / 2); x.font = `800 40px ${FONT}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#000";
+    x.fillText("GELDIG TOT: " + advFmt(v.valid), 0, -30); x.fillText("CODE NR: " + n, 0, 30); x.restore();
+    // ---- achterkant
+    const [c2, y] = mk(); diag(y);
+    y.fillStyle = "#fff"; y.strokeStyle = "#000"; y.lineWidth = 18; y.fillRect(100, 124, 1550, 986); y.strokeRect(100, 124, 1550, 986);
+    y.fillStyle = "#000"; y.textAlign = "center"; y.textBaseline = "middle";
+    if ("letterSpacing" in y) y.letterSpacing = "6px";
+    y.font = `800 42px ${FONT}`; y.fillText("A L G E M E N E   V O O R W A A R D E N:", 875, 300);
+    y.font = `700 34px ${FONT}`;
+    const terms = ["Deze voucher is niet inwisselbaar voor contant geld. Geen teruggave van wisselgeld.", "Niet combineerbaar met andere acties, kortingen of promoties.", "Als een voucher wordt verloren, gestolen, vernietigd of gebruikt zonder toestemming wordt geen vervanging aangeboden.", "Geldig op vertoon van deze originele voucher of via de QR in de app en op afspraak.", "https://beautyandcoffeemechelen.github.io\nBeauty & Coffee | Mechelen |"];
+    let yy = 385; terms.forEach(p => { giftWrap(y, p, 1400).forEach(ln => { y.fillText(ln, 875, yy); yy += 52; }); yy += 40; });
+    drawLogo(y, 1660, 1150, 130);
+    return [c1, c2];
+  }
+  async function giftPdfBlob(cs){
+    const jp = await Promise.all(cs.map(c => new Promise(r => c.toBlob(b => b.arrayBuffer().then(a => r(new Uint8Array(a))), "image/jpeg", 0.93))));
+    const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const push = z => { const u = typeof z === "string" ? enc.encode(z) : z; parts.push(u); len += u.length; };
+    const obj = (id, body) => { offs[id] = len; push(id + " 0 obj\n"); if (Array.isArray(body)) body.forEach(push); else push(body); push("\nendobj\n"); };
+    const N = cs.length; push("%PDF-1.4\n");
+    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    obj(2, "<< /Type /Pages /Count " + N + " /Kids [" + cs.map((_, i) => (3 + 3 * i) + " 0 R").join(" ") + "] >>");
+    cs.forEach((c, i) => {
+      const p = 3 + 3 * i, ct = "q 419.53 0 0 297.64 0 0 cm /Im0 Do Q";
+      obj(p, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 419.53 297.64] /Resources << /XObject << /Im0 " + (p + 2) + " 0 R >> >> /Contents " + (p + 1) + " 0 R >>");
+      obj(p + 1, "<< /Length " + ct.length + " >>\nstream\n" + ct + "\nendstream");
+      obj(p + 2, ["<< /Type /XObject /Subtype /Image /Width " + c.width + " /Height " + c.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jp[i].length + " >>\nstream\n", jp[i], "\nendstream"]);
+    });
+    const xr = len, total = 3 + 3 * N; push("xref\n0 " + total + "\n0000000000 65535 f \n");
+    for (let i = 1; i < total; i++) push(String(offs[i]).padStart(10, "0") + " 00000 n \n");
+    push("trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xr + "\n%%EOF");
+    return new Blob(parts, { type:"application/pdf" });
+  }
+  async function giftPdf(){
+    const L = state.lang, v = giftReg().v[gift.open]; if (!v) return;
+    showToast(t("gift_print_busy", L));
+    try {
+      const link = giftLink(await giftToken(gift.open, v));
+      const blob = await giftPdfBlob(await giftCardCanvases(gift.open, v, link)), name = "Cadeaubon-" + gift.open + ".pdf";
+      const file = new File([blob], name, { type:"application/pdf" });
+      if (navigator.canShare && navigator.canShare({ files:[file] })){ try { await navigator.share({ files:[file], title:name }); return; } catch(e){ if (e && e.name === "AbortError") return; } }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    } catch(e){ showToast(t("gift_print_fail", L)); }
   }
   function giftBackup(){
     const r = giftReg(), blob = new Blob([JSON.stringify(r, null, 1)], { type:"application/json" });
@@ -6480,6 +6580,7 @@
       if (a === "gift-create") giftCreate();
       if (a === "gift-use") giftUse();
       if (a === "gift-share") giftShare();
+      if (a === "gift-pdf") giftPdf();
       if (a === "gift-backup") giftBackup();
       if (a === "gift-publish") giftPublish(false).then(() => giftSalonRefresh());
       if (a === "gift-token"){
@@ -6489,6 +6590,7 @@
           giftPublish(false).then(() => giftSalonRefresh()); }
       }
       if (a === "gift-token-del"){ if (confirm(t("gift_live_token_del_confirm", L))){ try { localStorage.removeItem(GIFT_GH_KEY); } catch(err){ /* ignore */ } giftSalonRefresh(); } }
+      if (a === "gift-note"){ const cur = (giftReg().v[gift.open] || {}).note || ""; const nn = prompt(t("gift_note_prompt", L), cur); if (nn !== null) giftChange(v => { v.note = nn.trim().slice(0, 200); }); }
       if (a === "gift-extend"){ const nd = prompt(t("gift_extend_prompt", L), giftAddMonths(todayKey(), 1)); if (nd && /^\d{4}-\d{2}-\d{2}$/.test(nd)) giftChange(v => { v.valid = nd; }); }
       if (a === "gift-delete"){ if (confirm(t("gift_delete_confirm", L).replace("{n}", gift.open))){ const r = giftReg(); delete r.v[gift.open]; gift.open = ""; giftCommit(r); } }
     });

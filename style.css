@@ -388,6 +388,16 @@ body{
   background: var(--cream); border:1px solid var(--espresso-12); border-radius: var(--radius-m);
   padding:16px 18px; margin-bottom:22px;
 }
+.prof-card{ background: var(--cream); border:1px solid var(--espresso-12); border-radius: var(--radius-m); padding:16px 18px; margin-bottom:22px; }
+.gift-card__msg{ font-size:13px; margin:10px 0 0; line-height:1.4; }
+.prof-card[hidden]{ display:none; }
+.prof-card p{ font-size:12.5px; color:var(--espresso-60); margin:0 0 8px; }
+.prof-card a{ color:inherit; text-decoration:underline; }
+.prof-card details{ border-top:1px solid var(--espresso-12); padding:8px 0; }
+.prof-card summary{ font-weight:600; font-size:13.5px; cursor:pointer; }
+.prof-card ul{ list-style:none; margin:8px 0 0; padding:0; }
+.prof-card li{ font-size:12.5px; color:var(--espresso-60); margin:0 0 8px; line-height:1.4; }
+.prof-card li b{ color:var(--espresso); font-weight:600; }
 .practical-info__title{ font-family:var(--font-display); font-weight:600; font-size:14px; margin:0 0 8px; }
 .practical-info p{ font-size:12.5px; color:var(--espresso-60); margin:0 0 8px; }
 .practical-info p:last-child{ margin-bottom:0; }
